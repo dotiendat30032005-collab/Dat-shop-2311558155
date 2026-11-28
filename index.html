@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Chút Ngọt Quê – Mứt dừa sợi mỏng sên tay truyền thống và hương lá dứa tự nhiên chính gốc Châu Bình – Giồng Trôm, Bến Tre. Đủ gói 200g, 500g, 1kg riêng biệt, thanh toán COD.">
+  <meta name="description" content="Chút Ngọt Quê – Cơ sở mứt dừa sợi mỏng sên tay truyền thống không màu và hương lá dứa tự nhiên tại Châu Bình – Giồng Trôm, Bến Tre. Đủ gói 200g, 500g, 1kg.">
   <title>Chút Ngọt Quê – Vị Ngọt Xứ Dừa, Đậm Tình Quê Hương</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A5%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23157347'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='700' font-size='26'%3ECNQ%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="home">
-  <!-- THANH THÔNG BÁO ĐẦU TRANG -->
+  <!-- THANH THÔNG TIN CƠ SỞ -->
   <div class="top-utility-bar">
     <div class="container utility-inner">
-      <span>🥥 Mứt dừa sợi mỏng sên tay truyền thống • Châu Bình – Giồng Trôm, Bến Tre</span>
+      <span>Cơ sở mứt dừa sên tay Ấp Bình An, Châu Bình, Giồng Trôm, Bến Tre</span>
       <div class="utility-right">
-        <span>🌿 Không phẩm màu hóa học • Không chất bảo quản</span>
+        <span>Thứ 2 – Thứ 6: 08:00 – 17:00</span>
         <span class="utility-sep" aria-hidden="true">|</span>
-        <a href="tel:0399154451">📞 Hotline/Zalo: 0399 154 451</a>
+        <a href="tel:0399154451">Đặt hàng / Zalo: 0399 154 451</a>
       </div>
     </div>
   </div>
 
-  <!-- ĐẦU TRANG ĐIỀU HƯỚNG NHIỀU TRANG -->
+  <!-- ĐẦU TRANG CỐ ĐỊNH ĐỒNG BỘ DESKTOP & MOBILE -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand-logo" aria-label="Trang chủ Chút Ngọt Quê">
-        <span class="brand-emblem" aria-hidden="true">🥥</span>
+        <span class="brand-monogram" aria-hidden="true">CNQ</span>
         <span class="brand-text">
           <strong>Chút Ngọt Quê</strong>
-          <small>Mứt dừa sên tay Châu Bình – Giồng Trôm, Bến Tre</small>
+          <small>Châu Bình – Giồng Trôm, Bến Tre</small>
         </span>
       </a>
 
@@ -39,147 +39,109 @@
         <a href="lien-he.html" class="nav-link">Liên hệ</a>
       </nav>
 
-      <a href="gio-hang.html" class="cart-trigger-btn" id="header-cart-btn" aria-label="Xem giỏ hàng">
-        <span class="cart-icon" aria-hidden="true">🛒</span>
+      <a href="gio-hang.html" class="cart-trigger-btn" id="header-cart-btn" aria-label="Giỏ hàng">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
         <span class="cart-label">Giỏ hàng</span>
         <span class="cart-badge" id="cart-count-badge">0</span>
       </a>
     </div>
+
+    <!-- THANH TÌM KIẾM VIÊN THUỐC CHỮ CHẠY ĐỒNG BỘ CẢ MÁY TÍNH & ĐIỆN THOẠI -->
+    <div class="home-search-strip">
+      <div class="container home-search-inner">
+        <form class="pill-search-form" id="home-pill-search-form" role="search" autocomplete="off">
+          <label for="home-pill-search-input" class="sr-only">Tìm kiếm sản phẩm mứt dừa</label>
+          <input
+            type="text"
+            id="home-pill-search-input"
+            class="pill-search-input"
+            placeholder="Nhập tên sản phẩm..."
+          >
+          <button type="submit" class="pill-search-btn" aria-label="Tìm kiếm">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+          </button>
+
+          <div class="live-search-dropdown" id="live-search-dropdown" hidden></div>
+        </form>
+      </div>
+    </div>
   </header>
 
-  <!-- THANH TÌM KIẾM VIÊN THUỐC CHỮ CHẠY TỰ ĐỘNG (THEO MẪU VIDEO) -->
-  <div class="home-search-strip">
-    <div class="container home-search-inner">
-      <form class="pill-search-form" id="home-pill-search-form" role="search" autocomplete="off">
-        <label for="home-pill-search-input" class="sr-only">Tìm kiếm sản phẩm mứt dừa</label>
-        <input
-          type="text"
-          id="home-pill-search-input"
-          class="pill-search-input"
-          placeholder="Nhập tên sản phẩm..."
-        >
-        <button type="submit" class="pill-search-btn" aria-label="Tìm kiếm">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-          </svg>
-        </button>
-
-        <!-- Gợi ý kết quả tức thì khi gõ -->
-        <div class="live-search-dropdown" id="live-search-dropdown" hidden></div>
-      </form>
-    </div>
-  </div>
-
   <main>
-    <!-- BANNER CHÍNH TRANG CHỦ -->
-    <section class="promo-banner" aria-labelledby="promo-heading">
-      <div class="container banner-grid">
-        <div class="banner-content">
-          <div class="promo-pill">🌾 CHÚT NGỌT QUÊ • ĐẶC SẢN BẾN TRE SÊN TAY</div>
-          <h1 id="promo-heading">Vị Ngọt Xứ Dừa – Đậm Tình Quê Hương</h1>
-          <p class="banner-desc">
-            Mang hương vị ngọt thơm của quê hương Bến Tre đến từng gia đình. Mứt dừa sợi mỏng, thơm ngon, được chăm chút trong từng mẻ sên tay.
-          </p>
-          <div class="banner-highlights">
-            <span class="highlight-chip">🥥 Sợi mỏng sên tay truyền thống</span>
-            <span class="highlight-chip">🌿 Sắc trắng &amp; lá dứa tự nhiên</span>
-            <span class="highlight-chip">💵 Thanh toán khi nhận hàng (COD)</span>
+    <!-- PHẦN GIỚI THIỆU ĐẦU TRANG TỐI GIẢN, UY TÍN (KHÔNG DÙNG ẢNH AI) -->
+    <section class="store-intro-banner" aria-labelledby="promo-heading">
+      <div class="container">
+        <div class="intro-banner-card">
+          <div class="intro-main-text">
+            <p class="intro-origin">Đặc sản mứt dừa nhà làm • Ấp Bình An, Châu Bình, Giồng Trôm</p>
+            <h1 id="promo-heading">Vị Ngọt Xứ Dừa – Đậm Tình Quê Hương</h1>
+            <p class="intro-desc">
+              Mang hương vị ngọt thơm của quê hương Bến Tre đến từng gia đình. Mứt dừa sợi mỏng, thơm ngon, được chăm chút trong từng mẻ sên tay.
+            </p>
           </div>
-          <div class="banner-actions">
-            <a href="san-pham.html" class="btn btn-honey btn-lg">Chọn mua mứt dừa ngay →</a>
-            <a href="gio-hang.html" class="btn btn-outline-light btn-lg">Xem giỏ hàng</a>
-          </div>
-        </div>
 
-        <div class="banner-visual">
-          <figure class="hero-photo-frame">
-            <span class="hero-origin-stamp">🏡 Lò mứt Châu Bình – Giồng Trôm</span>
-            <img
-              src="images/banner-mien-tay.jpg"
-              alt="Mẹt tre lót lá chuối bày mứt dừa sợi mỏng màu trắng sên tay truyền thống bên bờ sông quê Bến Tre"
-              class="hero-photo"
-            >
-            <figcaption class="hero-photo-caption">
-              <div class="caption-title">🥥 Mứt dừa sợi mỏng nhà làm chuẩn vị xưa</div>
-              <div class="caption-sub">Đủ gói dùng thử <strong>200g</strong> • <strong>500g</strong> • <strong>1kg</strong></div>
-            </figcaption>
-          </figure>
+          <ul class="intro-commitments">
+            <li>
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="4 10.5 8 14.5 16 6.5"></polyline></svg>
+              <span>100% cơm dừa Bến Tre sên tay thủ công</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="4 10.5 8 14.5 16 6.5"></polyline></svg>
+              <span>Màu trắng &amp; lá dứa tự nhiên, không chất bảo quản</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="4 10.5 8 14.5 16 6.5"></polyline></svg>
+              <span>Đủ gói dùng thử 200g, 500g và 1kg • Thanh toán khi nhận hàng (COD)</span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- DẢI 4 GIÁ TRỊ CAM KẾT -->
-    <section class="trust-strip" aria-label="Cam kết chất lượng">
-      <div class="container trust-grid">
-        <div class="trust-item">
-          <span class="trust-icon" aria-hidden="true">🥥</span>
-          <div>
-            <strong>100% Cơm Dừa Bến Tre</strong>
-            <p>Tuyển chọn dừa ngon tại Châu Bình – Giồng Trôm, bào sợi mỏng đều</p>
-          </div>
-        </div>
-        <div class="trust-item">
-          <span class="trust-icon" aria-hidden="true">🔥</span>
-          <div>
-            <strong>Chăm Chút Từng Mẻ Sên Tay</strong>
-            <p>Canh lửa nhỏ truyền thống để sợi mứt ráo đường, thơm béo tự nhiên</p>
-          </div>
-        </div>
-        <div class="trust-item">
-          <span class="trust-icon" aria-hidden="true">🌿</span>
-          <div>
-            <strong>Không Phẩm Màu Hóa Học</strong>
-            <p>Chỉ có sắc trắng nguyên bản và màu xanh ép từ lá dứa tươi vườn nhà</p>
-          </div>
-        </div>
-        <div class="trust-item">
-          <span class="trust-icon" aria-hidden="true">⚖️</span>
-          <div>
-            <strong>3 Cỡ Gói Linh Hoạt</strong>
-            <p>Gói dùng thử 200g, 500g và 1kg</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- KỆ SẢN PHẨM CỦA CHÚT NGỌT QUÊ (TÁCH RIÊNG 200G, 500G, 1KG) -->
+    <!-- DANH SÁCH 9 SẢN PHẨM THẬT (2 CỘT TRÊN ĐIỆN THOẠI, 3 CỘT TRÊN MÁY TÍNH) -->
     <section class="section-block featured-section" id="home-products-section" aria-labelledby="featured-heading">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-eyebrow">SẢN PHẨM THẬT – HƯƠNG VỊ THẬT</span>
-            <h2 id="featured-heading">Mứt Dừa Sợi Mỏng Sên Tay Chút Ngọt Quê</h2>
+            <h2 id="featured-heading">Sản phẩm mứt dừa sên tay</h2>
+            <p class="section-subtitle">Hình chụp mứt thực tế tại bếp • Tách riêng từng gói 200g, 500g và 1kg</p>
           </div>
-          <p class="section-subtitle">Từng gói 200g, 500g và 1kg được tách riêng rõ ràng để bạn chọn mua nhanh</p>
+          <a href="san-pham.html" class="link-arrow">Xem tại trang Sản phẩm →</a>
+        </div>
+
+        <!-- Bộ lọc nhanh trượt ngang mượt trên điện thoại -->
+        <div class="category-filters home-quick-filters" id="home-category-filters" role="group" aria-label="Lọc nhanh theo loại mứt">
+          <!-- Render bằng script.js -->
         </div>
 
         <div class="products-grid products-grid-3" id="featured-products-grid">
-          <!-- Render 9 sản phẩm tách riêng bằng script.js -->
-        </div>
-
-        <div class="section-center-action">
-          <a href="san-pham.html" class="btn btn-primary btn-lg">Lọc theo vị tại trang Sản phẩm →</a>
+          <!-- Render 9 sản phẩm bằng script.js -->
         </div>
       </div>
     </section>
 
-    <!-- CÂU CHUYỆN CHÚT NGỌT QUÊ (ĐÃ BỎ PHẦN ĐÁNH GIÁ KHÔNG CẦN THIẾT) -->
+    <!-- CÂU CHUYỆN CƠ SỞ CHÚT NGỌT QUÊ -->
     <section class="section-block story-reviews-section" aria-labelledby="story-heading">
       <div class="container">
         <div class="story-banner-box story-banner-single">
           <div class="story-text-col">
-            <span class="section-eyebrow">CÂU CHUYỆN CHÚT NGỌT QUÊ</span>
-            <h2 id="story-heading">Giữ Trọn Vị Mứt Dừa Sợi Mỏng Truyền Thống Quê Nhà</h2>
+            <h2 id="story-heading">Về bếp mứt Chút Ngọt Quê</h2>
             <p>
-              Giữa vùng đất rợp bóng dừa <strong>Ấp Bình An, Xã Châu Bình, Huyện Giồng Trôm, Bến Tre</strong>, <strong>Chút Ngọt Quê</strong> gắn bó với chảo mứt sên tay thủ công mộc mạc của gia đình.
+              Tại <strong>Ấp Bình An, Xã Châu Bình, Huyện Giồng Trôm, Tỉnh Bến Tre</strong>, <strong>Chút Ngọt Quê</strong> duy trì cách làm mứt dừa sợi mỏng sên tay trên lửa nhỏ truyền thống của gia đình.
             </p>
             <p>
-              Không chạy theo công nghiệp đại trà hay phẩm màu sặc sỡ, tụi mình chỉ làm đúng hai hương vị chân thật nhất: <strong>mứt dừa sợi mỏng trắng không màu</strong> và <strong>mứt dừa sợi mỏng màu lá dứa tươi</strong>, đóng sẵn từng gói dùng thử 200g, gói 500g và gói 1kg để mọi gia đình đều dễ dàng thưởng thức cùng tách trà nóng.
+              Cơ sở chỉ tập trung làm hai vị mộc mạc nhất từ nguyên liệu quê nhà: <strong>mứt dừa sợi mỏng trắng không màu</strong> và <strong>mứt dừa sợi mỏng màu lá dứa tươi</strong>, đóng gói sẵn các mức 200g, 500g và 1kg để khách mua lẻ ăn thử hay mua làm quà đều thuận tiện.
             </p>
             <div class="story-actions">
-              <a href="chinh-sach.html" class="btn btn-outline-dark">Xem chính sách giao nhận</a>
-              <a href="lien-he.html" class="btn btn-primary">Liên hệ đặt mứt</a>
+              <a href="chinh-sach.html" class="btn btn-outline-dark">Chính sách giao nhận COD</a>
+              <a href="lien-he.html" class="btn btn-primary">Thông tin liên hệ</a>
             </div>
           </div>
         </div>
@@ -191,32 +153,32 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <div class="footer-logo">🥥 Chút Ngọt Quê</div>
-        <p>Chuyên mứt dừa sợi mỏng sên tay truyền thống không màu và hương lá dứa tươi tự nhiên tại Châu Bình – Giồng Trôm, Bến Tre.</p>
+        <div class="footer-logo">Chút Ngọt Quê</div>
+        <p>Cơ sở sản xuất mứt dừa sợi mỏng sên tay truyền thống không màu và hương lá dứa tươi tự nhiên tại Châu Bình – Giồng Trôm, Bến Tre.</p>
       </div>
 
       <div class="footer-contact">
         <h3>Thông tin liên hệ</h3>
         <ul>
-          <li>📍 <strong>Địa chỉ:</strong> Ấp Bình An, Xã Châu Bình, Huyện Giồng Trôm, Tỉnh Bến Tre</li>
-          <li>📞 <strong>Điện thoại / Zalo:</strong> <a href="tel:0399154451">0399 154 451</a></li>
-          <li>⏰ <strong>Giờ làm việc:</strong> Thứ 2 – Thứ 6: 08:00 – 17:00</li>
+          <li><strong>Địa chỉ:</strong> Ấp Bình An, Xã Châu Bình, Huyện Giồng Trôm, Tỉnh Bến Tre</li>
+          <li><strong>Điện thoại / Zalo:</strong> <a href="tel:0399154451">0399 154 451</a></li>
+          <li><strong>Giờ làm việc:</strong> Thứ 2 – Thứ 6 (08:00 – 17:00)</li>
         </ul>
       </div>
 
       <div class="footer-links">
-        <h3>Trang thông tin</h3>
+        <h3>Danh mục trang</h3>
         <ul>
           <li><a href="index.html">Trang chủ</a></li>
           <li><a href="san-pham.html">Sản phẩm</a></li>
-          <li><a href="chinh-sach.html">Chính sách</a></li>
+          <li><a href="chinh-sach.html">Chính sách giao nhận</a></li>
           <li><a href="lien-he.html">Liên hệ</a></li>
-          <li><a href="gio-hang.html">Giỏ hàng &amp; Đặt hàng COD</a></li>
+          <li><a href="gio-hang.html">Giỏ hàng &amp; Đặt hàng</a></li>
         </ul>
       </div>
     </div>
     <div class="container footer-bottom">
-      <p>© 2026 <strong>Chút Ngọt Quê – Châu Bình, Giồng Trôm, Bến Tre</strong>. Thanh toán khi nhận hàng (COD).</p>
+      <p>© 2026 Chút Ngọt Quê – Ấp Bình An, Xã Châu Bình, Huyện Giồng Trôm, Tỉnh Bến Tre.</p>
     </div>
   </footer>
 
@@ -226,10 +188,10 @@
       <strong id="mobile-cart-count">0 gói</strong>
       <span id="mobile-cart-total">0đ</span>
     </div>
-    <a href="gio-hang.html" class="btn btn-primary btn-sm">Xem giỏ &amp; Đặt hàng →</a>
+    <a href="gio-hang.html" class="btn btn-primary btn-sm">Xem giỏ hàng →</a>
   </div>
 
-  <!-- Hộp thoại xem nhanh chi tiết sản phẩm -->
+  <!-- Hộp thoại xem chi tiết sản phẩm -->
   <div class="product-modal-backdrop" id="product-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" hidden>
     <div class="product-modal-card">
       <button type="button" class="modal-close-x" id="close-detail-modal" aria-label="Đóng chi tiết sản phẩm">✕</button>
@@ -243,13 +205,13 @@
           <div class="detail-price" id="detail-modal-price">0đ</div>
           <p class="detail-desc" id="detail-modal-desc"></p>
           <div class="detail-meta-box">
-            <div><strong>⚖️ Quy cách:</strong> <span id="detail-modal-unit"></span></div>
-            <div><strong>📍 Nguồn gốc:</strong> <span id="detail-modal-origin"></span></div>
-            <div><strong>🫙 Bảo quản:</strong> <span id="detail-modal-storage"></span></div>
+            <div><strong>Quy cách:</strong> <span id="detail-modal-unit"></span></div>
+            <div><strong>Nơi sản xuất:</strong> <span id="detail-modal-origin"></span></div>
+            <div><strong>Bảo quản:</strong> <span id="detail-modal-storage"></span></div>
           </div>
           <div class="detail-actions">
-            <button type="button" class="btn btn-primary btn-lg" id="detail-add-cart-btn">+ Thêm vào giỏ hàng</button>
-            <a href="gio-hang.html" class="btn btn-outline-dark btn-lg">Đi tới giỏ hàng</a>
+            <button type="button" class="btn btn-primary btn-lg" id="detail-add-cart-btn">Chọn mua</button>
+            <a href="gio-hang.html" class="btn btn-outline-dark btn-lg">Xem giỏ hàng</a>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 // ==========================================================================
-// CHÚT NGỌT QUÊ – 9 SẢN PHẨM TÁCH RIÊNG (200G / 500G / 1KG), TÌM KIẾM CHỮ CHẠY & FIRESTORE COD
+// CHÚT NGỌT QUÊ – GIAO DIỆN ĐỒNG BỘ DESKTOP & MOBILE, TÌM KIẾM CHỮ CHẠY & COD
 // ==========================================================================
 
 (function () {
@@ -32,6 +32,7 @@
 
   const urlInit = getInitialParamsFromURL();
   let activeCategory = urlInit.category;
+  let homeActiveCategory = "all";
   let searchQuery = urlInit.query;
   let sortMode = "default";
   let cart = loadCartFromStorage();
@@ -145,7 +146,7 @@
     }
   }
 
-  // ======================== THANH TÌM KIẾM VIÊN THUỐC CHỮ CHẠY (TRANG CHỦ) ========================
+  // ======================== THANH TÌM KIẾM VIÊN THUỐC CHỮ CHẠY ========================
   function setupAnimatedHomeSearchBar() {
     const form = document.getElementById("home-pill-search-form");
     const input = document.getElementById("home-pill-search-input");
@@ -155,18 +156,17 @@
     const phrases = [
       "Nhập tên sản phẩm...",
       "Bạn cần tìm mứt dừa gì hôm nay?",
-      "Tìm gói dùng thử 200g, 500g, 1kg...",
-      "Mứt dừa sợi mỏng lá dứa, không màu..."
+      "Tìm gói 200g, 500g, 1kg...",
+      "Mứt dừa lá dứa, không màu, mix 2 màu..."
     ];
 
     let phraseIdx = 0;
     let charIdx = 0;
     let isDeleting = false;
-    let animTimer = null;
 
     function tickPlaceholder() {
       if (document.activeElement === input || input.value.length > 0) {
-        animTimer = window.setTimeout(tickPlaceholder, 600);
+        window.setTimeout(tickPlaceholder, 600);
         return;
       }
 
@@ -176,20 +176,20 @@
         input.setAttribute("placeholder", fullText.slice(0, charIdx));
         if (charIdx >= fullText.length) {
           isDeleting = true;
-          animTimer = window.setTimeout(tickPlaceholder, 1400);
+          window.setTimeout(tickPlaceholder, 1400);
           return;
         }
-        animTimer = window.setTimeout(tickPlaceholder, 62);
+        window.setTimeout(tickPlaceholder, 62);
       } else {
         charIdx -= 1;
         input.setAttribute("placeholder", fullText.slice(0, Math.max(0, charIdx)));
         if (charIdx <= 0) {
           isDeleting = false;
           phraseIdx = (phraseIdx + 1) % phrases.length;
-          animTimer = window.setTimeout(tickPlaceholder, 260);
+          window.setTimeout(tickPlaceholder, 260);
           return;
         }
-        animTimer = window.setTimeout(tickPlaceholder, 34);
+        window.setTimeout(tickPlaceholder, 34);
       }
     }
 
@@ -261,7 +261,7 @@
           const quickAddBtn = document.createElement("button");
           quickAddBtn.type = "button";
           quickAddBtn.className = "btn btn-primary btn-sm";
-          quickAddBtn.textContent = "+ Thêm";
+          quickAddBtn.textContent = "Chọn mua";
           quickAddBtn.addEventListener("click", function () {
             addToCart(prod.id);
             dropdown.hidden = true;
@@ -297,7 +297,7 @@
     });
   }
 
-  // ======================== DỰNG HÌNH ẢNH SẢN PHẨM (ĐƠN HOẶC GHÉP ĐÔI MIX) ========================
+  // ======================== DỰNG HÌNH ẢNH SẢN PHẨM THẬT ========================
   function createProductVisualContent(product) {
     if (product.isSplitImage && Array.isArray(product.splitImages) && product.splitImages.length >= 2) {
       const splitWrap = document.createElement("div");
@@ -309,11 +309,7 @@
       leftImg.src = product.splitImages[0];
       leftImg.alt = "Mứt dừa sợi mỏng không màu";
       leftImg.loading = "lazy";
-      const leftTag = document.createElement("span");
-      leftTag.className = "split-label";
-      leftTag.textContent = "Trắng không màu";
       leftHalf.appendChild(leftImg);
-      leftHalf.appendChild(leftTag);
 
       const rightHalf = document.createElement("div");
       rightHalf.className = "split-half";
@@ -321,11 +317,7 @@
       rightImg.src = product.splitImages[1];
       rightImg.alt = "Mứt dừa sợi mỏng màu lá dứa";
       rightImg.loading = "lazy";
-      const rightTag = document.createElement("span");
-      rightTag.className = "split-label";
-      rightTag.textContent = "Màu lá dứa";
       rightHalf.appendChild(rightImg);
-      rightHalf.appendChild(rightTag);
 
       splitWrap.appendChild(leftHalf);
       splitWrap.appendChild(rightHalf);
@@ -340,7 +332,7 @@
     return img;
   }
 
-  // ======================== DỰNG THẺ SẢN PHẨM RIÊNG BIỆT ========================
+  // ======================== DỰNG THẺ SẢN PHẨM TỐI GIẢN THỰC TẾ ========================
   function createProductCardElement(product) {
     const card = document.createElement("article");
     card.className = "product-card";
@@ -348,24 +340,19 @@
 
     const art = document.createElement("div");
     art.className = "product-art";
-    art.title = "Bấm để xem chi tiết " + product.name;
+    art.title = "Xem chi tiết " + product.name;
     art.addEventListener("click", function () {
       openProductDetailModal(product.id);
     });
 
-    const badge = document.createElement("span");
-    badge.className = "product-badge";
-    badge.textContent = product.badge;
+    const weightTag = document.createElement("span");
+    weightTag.className = "product-weight-tag";
+    weightTag.textContent = product.weightText || product.unit;
 
     const visualNode = createProductVisualContent(product);
 
-    const catTag = document.createElement("span");
-    catTag.className = "product-category-tag";
-    catTag.textContent = product.categoryLabel;
-
-    art.appendChild(badge);
+    art.appendChild(weightTag);
     art.appendChild(visualNode);
-    art.appendChild(catTag);
 
     const body = document.createElement("div");
     body.className = "product-body";
@@ -381,10 +368,6 @@
     desc.className = "product-desc";
     desc.textContent = product.description;
 
-    const unit = document.createElement("div");
-    unit.className = "product-unit";
-    unit.textContent = "Quy cách: " + product.unit;
-
     const footer = document.createElement("div");
     footer.className = "product-footer";
 
@@ -396,7 +379,7 @@
     addBtn.type = "button";
     addBtn.className = "btn btn-primary btn-add-cart";
     addBtn.dataset.addId = product.id;
-    addBtn.textContent = "+ Thêm vào giỏ";
+    addBtn.textContent = "Chọn mua";
     addBtn.addEventListener("click", function () {
       addToCart(product.id);
     });
@@ -406,7 +389,6 @@
 
     body.appendChild(title);
     body.appendChild(desc);
-    body.appendChild(unit);
     body.appendChild(footer);
 
     card.appendChild(art);
@@ -415,12 +397,44 @@
   }
 
   // ======================== HIỂN THỊ TRANG CHỦ & TRANG SẢN PHẨM ========================
+  function renderHomeQuickFilters() {
+    const container = document.getElementById("home-category-filters");
+    if (!container) return;
+
+    container.innerHTML = "";
+    categories.forEach(function (cat) {
+      const count =
+        cat.id === "all"
+          ? products.length
+          : products.filter(function (p) { return p.category === cat.id; }).length;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-btn" + (cat.id === homeActiveCategory ? " is-active" : "");
+      btn.setAttribute("aria-pressed", cat.id === homeActiveCategory ? "true" : "false");
+      btn.textContent = cat.name + " (" + count + ")";
+
+      btn.addEventListener("click", function () {
+        homeActiveCategory = cat.id;
+        renderHomeQuickFilters();
+        renderFeaturedProducts();
+      });
+
+      container.appendChild(btn);
+    });
+  }
+
   function renderFeaturedProducts() {
     const featuredGrid = document.getElementById("featured-products-grid");
     if (!featuredGrid) return;
 
     featuredGrid.innerHTML = "";
-    products.forEach(function (product) {
+    const list =
+      homeActiveCategory === "all"
+        ? products
+        : products.filter(function (p) { return p.category === homeActiveCategory; });
+
+    list.forEach(function (product) {
       featuredGrid.appendChild(createProductCardElement(product));
     });
   }
@@ -444,7 +458,7 @@
       btn.className = "filter-btn" + (cat.id === activeCategory ? " is-active" : "");
       btn.dataset.category = cat.id;
       btn.setAttribute("aria-pressed", cat.id === activeCategory ? "true" : "false");
-      btn.textContent = cat.icon + " " + cat.name + " (" + count + ")";
+      btn.textContent = cat.name + " (" + count + ")";
 
       btn.addEventListener("click", function () {
         activeCategory = cat.id;
@@ -495,7 +509,7 @@
       const emptyBox = document.createElement("div");
       emptyBox.className = "empty-search-state";
       emptyBox.innerHTML =
-        "<p><strong>Không tìm thấy sản phẩm phù hợp với từ khóa vừa nhập.</strong><br>Bạn hãy thử tìm <em>200g, 500g, 1kg, không màu, lá dứa</em> hoặc <em>mix</em> nhé!</p>";
+        "<p><strong>Không tìm thấy sản phẩm phù hợp.</strong><br>Bạn thử tìm theo <em>200g, 500g, 1kg, không màu, lá dứa</em> hoặc <em>mix</em> nhé.</p>";
       grid.appendChild(emptyBox);
       return;
     }
@@ -548,12 +562,12 @@
       imgCol.innerHTML = "";
       imgCol.appendChild(createProductVisualContent(product));
     }
-    if (badgeEl) badgeEl.textContent = product.badge + " • " + product.categoryLabel;
+    if (badgeEl) badgeEl.textContent = product.categoryLabel;
     if (titleEl) titleEl.textContent = product.name;
     if (priceEl) priceEl.textContent = formatVND(product.price);
     if (descEl) descEl.textContent = product.description;
     if (unitEl) unitEl.textContent = product.unit;
-    if (originEl) originEl.textContent = product.origin || "Châu Bình – Giồng Trôm, Bến Tre";
+    if (originEl) originEl.textContent = product.origin || "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre";
     if (storageEl) storageEl.textContent = product.storageTip || "Bảo quản nơi khô thoáng, mát mẻ.";
 
     modal.hidden = false;
@@ -605,7 +619,7 @@
     saveCartToStorage();
     renderCart();
     clearFormBannerIfCartAdded();
-    showToast('Đã thêm "' + product.name + '" vào giỏ!', true);
+    showToast("Đã thêm " + product.name + " vào giỏ", true);
   }
 
   function updateCartQuantity(productId, delta) {
@@ -686,8 +700,7 @@
         const emptyDiv = document.createElement("div");
         emptyDiv.className = "cart-empty-state";
         emptyDiv.innerHTML =
-          '<div class="cart-empty-icon" aria-hidden="true">🥥</div>' +
-          '<p><strong>Giỏ hàng của bạn đang trống.</strong><br>Hãy ghé <a href="san-pham.html"><strong>Trang Sản phẩm</strong></a> chọn gói mứt dừa 200g, 500g hoặc 1kg nhé!</p>';
+          '<p><strong>Chưa có sản phẩm nào trong giỏ.</strong><br>Mời bạn sang <a href="san-pham.html"><strong>trang Sản phẩm</strong></a> để chọn gói mứt dừa 200g, 500g hoặc 1kg.</p>';
         listEl.appendChild(emptyDiv);
       } else {
         cart.forEach(function (entry) {
@@ -785,7 +798,7 @@
 
     if (submitBtn && !isSubmittingOrder) {
       submitBtn.innerHTML =
-        'Xác nhận đặt hàng COD (<span id="btn-total-amount">' +
+        'Đặt hàng COD (<span id="btn-total-amount">' +
         formatVND(totals.total) +
         "</span>)";
     }
@@ -793,7 +806,7 @@
     if (mobileBar && mobileCount && mobileTotal) {
       if (totals.totalItems > 0) {
         mobileBar.hidden = false;
-        mobileCount.textContent = totals.totalItems + " gói trong giỏ";
+        mobileCount.textContent = "Giỏ hàng (" + totals.totalItems + " gói)";
         mobileTotal.textContent = formatVND(totals.total);
       } else {
         mobileBar.hidden = true;
@@ -893,7 +906,7 @@
     if (clearCartBtn) {
       clearCartBtn.addEventListener("click", function () {
         clearCart();
-        showToast("Đã xóa toàn bộ giỏ hàng.", false);
+        showToast("Đã xóa toàn bộ giỏ hàng", false);
       });
     }
 
@@ -1002,7 +1015,7 @@
         if (errorBanner) {
           errorBanner.dataset.reason = "validation";
           errorBanner.textContent =
-            "Chưa thể đặt hàng: Vui lòng kiểm tra và điền đúng " +
+            "Chưa thể đặt hàng: Vui lòng kiểm tra lại " +
             errorCount +
             " mục thông tin bên dưới.";
           errorBanner.hidden = false;
@@ -1041,7 +1054,7 @@
       isSubmittingOrder = true;
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "⏳ Đang lưu đơn hàng lên hệ thống...";
+        submitBtn.textContent = "Đang gửi đơn hàng...";
       }
 
       try {
@@ -1128,7 +1141,7 @@
       }
 
       if (!msgVal || msgVal.length < 5) {
-        setFieldError(msgInput, msgErr, "Vui lòng nhập nội dung cần tư vấn (ít nhất 5 ký tự).");
+        setFieldError(msgInput, msgErr, "Vui lòng nhập nội dung cần trao đổi (ít nhất 5 ký tự).");
         firstInvalid = firstInvalid || msgInput;
         errorCount += 1;
       } else {
@@ -1138,7 +1151,7 @@
       if (errorCount > 0) {
         if (successBanner) successBanner.hidden = true;
         if (errorBanner) {
-          errorBanner.textContent = "Vui lòng kiểm tra lại các mục thông tin được đánh dấu bên dưới.";
+          errorBanner.textContent = "Vui lòng kiểm tra lại các mục thông tin bên dưới.";
           errorBanner.hidden = false;
         }
         if (firstInvalid && typeof firstInvalid.focus === "function") firstInvalid.focus();
@@ -1148,11 +1161,11 @@
       if (errorBanner) errorBanner.hidden = true;
       if (successBanner) {
         successBanner.textContent =
-          "✅ Đã nhận lời nhắn của " +
+          "Đã nhận tin nhắn của " +
           nameVal +
-          "! Chút Ngọt Quê (0399 154 451) sẽ liên hệ lại với bạn qua số " +
+          ". Chút Ngọt Quê (0399 154 451) sẽ liên hệ lại qua số " +
           phoneVal +
-          " trong khung giờ làm việc gần nhất.";
+          " trong giờ làm việc gần nhất.";
         successBanner.hidden = false;
       }
       contactForm.reset();
@@ -1181,7 +1194,7 @@
     if (toastTimer) window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(function () {
       toast.hidden = true;
-    }, 3200);
+    }, 3000);
   }
 
   function openSuccessModal(orderCode, receiverName, receiverPhone, formattedTotal) {
@@ -1199,7 +1212,7 @@
       thankEl.textContent =
         "Cảm ơn " +
         receiverName +
-        " đã đặt mứt dừa sên tay tại Chút Ngọt Quê! Đơn hàng COD của bạn đã được lưu vào hệ thống.";
+        " đã đặt mua mứt dừa tại Chút Ngọt Quê. Đơn hàng COD của bạn đã được lưu vào hệ thống.";
     }
 
     if (modal) {
@@ -1222,6 +1235,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     setupAnimatedHomeSearchBar();
+    renderHomeQuickFilters();
     renderFeaturedProducts();
     renderCategoryFilters();
     renderProductsGrid();
