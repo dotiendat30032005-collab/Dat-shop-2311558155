@@ -1,11 +1,11 @@
 // ==========================================================================
-// CHÚT NGỌT QUÊ – LOGIC ĐA TRANG, CHỌN GÓI (200G / 500G / 1KG) & FIRESTORE COD
+// CHÚT NGỌT QUÊ – 9 SẢN PHẨM TÁCH RIÊNG (200G / 500G / 1KG), TÌM KIẾM CHỮ CHẠY & FIRESTORE COD
 // ==========================================================================
 
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "chut_ngot_que_cart_v1";
+  const STORAGE_KEY = "chut_ngot_que_cart_v2";
   const STANDARD_SHIPPING_FEE = 25000;
 
   // Cấu hình Firebase Web App (gói Spark miễn phí, lưu đơn vào collection "donhang")
@@ -29,30 +29,32 @@
 
   const products = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
   const categories = Array.isArray(window.PRODUCT_CATEGORIES) ? window.PRODUCT_CATEGORIES : [];
-  const packOptions = Array.isArray(window.PACK_OPTIONS) ? window.PACK_OPTIONS : [];
 
-  let activeCategory = getInitialCategoryFromURL();
-  let searchQuery = "";
+  const urlInit = getInitialParamsFromURL();
+  let activeCategory = urlInit.category;
+  let searchQuery = urlInit.query;
+  let sortMode = "default";
   let cart = loadCartFromStorage();
   let toastTimer = null;
-
-  // Trạng thái hộp thoại chọn gói (200g / 500g / 1kg)
-  let packModalProductId = null;
-  let selectedPackId = packOptions.length > 0 ? packOptions[0].id : "200g";
-  let selectedPackQty = 1;
   let activeDetailProductId = null;
 
-  function getInitialCategoryFromURL() {
+  function getInitialParamsFromURL() {
+    let cat = "all";
+    let q = "";
     try {
       const params = new URLSearchParams(window.location.search);
       const nhom = params.get("nhom");
+      const tim = params.get("q");
       if (nhom && categories.some(function (c) { return c.id === nhom; })) {
-        return nhom;
+        cat = nhom;
+      }
+      if (tim) {
+        q = tim.trim();
       }
     } catch (err) {
       // Bỏ qua
     }
-    return "all";
+    return { category: cat, query: q };
   }
 
   function getFirestoreContext() {
@@ -111,16 +113,6 @@
     });
   }
 
-  function findPack(packId) {
-    return packOptions.find(function (p) {
-      return p.id === packId;
-    });
-  }
-
-  function makeCartKey(productId, packId) {
-    return productId + "__" + packId;
-  }
-
   function loadCartFromStorage() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -132,20 +124,13 @@
           return (
             entry &&
             typeof entry.productId === "string" &&
-            typeof entry.packId === "string" &&
             Number.isInteger(entry.quantity) &&
             entry.quantity > 0 &&
-            Boolean(findProduct(entry.productId)) &&
-            Boolean(findPack(entry.packId))
+            Boolean(findProduct(entry.productId))
           );
         })
         .map(function (entry) {
-          return {
-            cartKey: makeCartKey(entry.productId, entry.packId),
-            productId: entry.productId,
-            packId: entry.packId,
-            quantity: entry.quantity
-          };
+          return { productId: entry.productId, quantity: entry.quantity };
         });
     } catch (err) {
       return [];
@@ -158,6 +143,158 @@
     } catch (err) {
       // Bỏ qua
     }
+  }
+
+  // ======================== THANH TÌM KIẾM VIÊN THUỐC CHỮ CHẠY (TRANG CHỦ) ========================
+  function setupAnimatedHomeSearchBar() {
+    const form = document.getElementById("home-pill-search-form");
+    const input = document.getElementById("home-pill-search-input");
+    const dropdown = document.getElementById("live-search-dropdown");
+    if (!form || !input) return;
+
+    const phrases = [
+      "Nhập tên sản phẩm...",
+      "Bạn cần tìm mứt dừa gì hôm nay?",
+      "Tìm gói dùng thử 200g, 500g, 1kg...",
+      "Mứt dừa sợi mỏng lá dứa, không màu..."
+    ];
+
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+    let animTimer = null;
+
+    function tickPlaceholder() {
+      if (document.activeElement === input || input.value.length > 0) {
+        animTimer = window.setTimeout(tickPlaceholder, 600);
+        return;
+      }
+
+      const fullText = phrases[phraseIdx];
+      if (!isDeleting) {
+        charIdx += 1;
+        input.setAttribute("placeholder", fullText.slice(0, charIdx));
+        if (charIdx >= fullText.length) {
+          isDeleting = true;
+          animTimer = window.setTimeout(tickPlaceholder, 1400);
+          return;
+        }
+        animTimer = window.setTimeout(tickPlaceholder, 62);
+      } else {
+        charIdx -= 1;
+        input.setAttribute("placeholder", fullText.slice(0, Math.max(0, charIdx)));
+        if (charIdx <= 0) {
+          isDeleting = false;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+          animTimer = window.setTimeout(tickPlaceholder, 260);
+          return;
+        }
+        animTimer = window.setTimeout(tickPlaceholder, 34);
+      }
+    }
+
+    input.setAttribute("placeholder", "");
+    tickPlaceholder();
+
+    input.addEventListener("focus", function () {
+      if (input.value.length === 0) {
+        input.setAttribute("placeholder", "Nhập tên sản phẩm...");
+      } else {
+        renderLiveSearchDropdown(input.value);
+      }
+    });
+
+    function renderLiveSearchDropdown(rawText) {
+      if (!dropdown) return;
+      const q = (rawText || "").trim().toLowerCase();
+      if (!q) {
+        dropdown.hidden = true;
+        dropdown.innerHTML = "";
+        return;
+      }
+
+      const matches = products.filter(function (p) {
+        return (
+          p.name.toLowerCase().indexOf(q) !== -1 ||
+          p.categoryLabel.toLowerCase().indexOf(q) !== -1 ||
+          (p.weightText && p.weightText.toLowerCase().indexOf(q) !== -1)
+        );
+      });
+
+      dropdown.innerHTML = "";
+      if (matches.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "live-search-empty";
+        empty.textContent = 'Không tìm thấy sản phẩm khớp với "' + rawText.trim() + '".';
+        dropdown.appendChild(empty);
+      } else {
+        matches.forEach(function (prod) {
+          const row = document.createElement("div");
+          row.className = "live-search-item";
+
+          const left = document.createElement("div");
+          left.className = "live-search-left";
+          left.addEventListener("click", function () {
+            dropdown.hidden = true;
+            openProductDetailModal(prod.id);
+          });
+
+          const thumb = document.createElement("img");
+          thumb.className = "live-search-thumb";
+          thumb.src = prod.image;
+          thumb.alt = "";
+
+          const textWrap = document.createElement("div");
+          const title = document.createElement("p");
+          title.className = "live-search-title";
+          title.textContent = prod.name;
+
+          const price = document.createElement("span");
+          price.className = "live-search-price";
+          price.textContent = formatVND(prod.price);
+
+          textWrap.appendChild(title);
+          textWrap.appendChild(price);
+          left.appendChild(thumb);
+          left.appendChild(textWrap);
+
+          const quickAddBtn = document.createElement("button");
+          quickAddBtn.type = "button";
+          quickAddBtn.className = "btn btn-primary btn-sm";
+          quickAddBtn.textContent = "+ Thêm";
+          quickAddBtn.addEventListener("click", function () {
+            addToCart(prod.id);
+            dropdown.hidden = true;
+          });
+
+          row.appendChild(left);
+          row.appendChild(quickAddBtn);
+          dropdown.appendChild(row);
+        });
+      }
+
+      dropdown.hidden = false;
+    }
+
+    input.addEventListener("input", function () {
+      renderLiveSearchDropdown(input.value);
+    });
+
+    document.addEventListener("click", function (e) {
+      if (dropdown && !form.contains(e.target)) {
+        dropdown.hidden = true;
+      }
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const q = (input.value || "").trim();
+      if (q) {
+        window.location.href = "san-pham.html?q=" + encodeURIComponent(q);
+      } else {
+        window.location.href = "san-pham.html";
+      }
+    });
   }
 
   // ======================== DỰNG HÌNH ẢNH SẢN PHẨM (ĐƠN HOẶC GHÉP ĐÔI MIX) ========================
@@ -203,7 +340,7 @@
     return img;
   }
 
-  // ======================== DỰNG THẺ SẢN PHẨM ========================
+  // ======================== DỰNG THẺ SẢN PHẨM RIÊNG BIỆT ========================
   function createProductCardElement(product) {
     const card = document.createElement("article");
     card.className = "product-card";
@@ -218,7 +355,6 @@
 
     const badge = document.createElement("span");
     badge.className = "product-badge";
-    badge.style.color = product.accentColor;
     badge.textContent = product.badge;
 
     const visualNode = createProductVisualContent(product);
@@ -245,39 +381,16 @@
     desc.className = "product-desc";
     desc.textContent = product.description;
 
-    // 3 nút chọn nhanh mức gói (200g, 500g, 1kg)
-    const packChips = document.createElement("div");
-    packChips.className = "product-pack-chips";
-    packOptions.forEach(function (pack) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "pack-chip-btn";
-      chip.title = "Mua " + pack.label + " (" + formatVND(pack.price) + ")";
-      chip.innerHTML =
-        '<span class="pack-chip-weight">' +
-        (pack.id === "200g" ? "200g thử" : pack.weightText) +
-        "</span>" +
-        '<span class="pack-chip-price">' +
-        formatVND(pack.price) +
-        "</span>";
-      chip.addEventListener("click", function () {
-        openPackSelectorModal(product.id, pack.id);
-      });
-      packChips.appendChild(chip);
-    });
+    const unit = document.createElement("div");
+    unit.className = "product-unit";
+    unit.textContent = "Quy cách: " + product.unit;
 
     const footer = document.createElement("div");
     footer.className = "product-footer";
 
-    const priceBlock = document.createElement("div");
-    priceBlock.className = "product-price-block";
-    priceBlock.innerHTML =
-      '<span class="product-price-from">Giá từ (200g – 1kg)</span>' +
-      '<span class="product-price">' +
-      formatVND(product.price) +
-      " – " +
-      formatVND(product.maxPrice || 122000) +
-      "</span>";
+    const price = document.createElement("span");
+    price.className = "product-price";
+    price.textContent = formatVND(product.price);
 
     const addBtn = document.createElement("button");
     addBtn.type = "button";
@@ -285,15 +398,15 @@
     addBtn.dataset.addId = product.id;
     addBtn.textContent = "+ Thêm vào giỏ";
     addBtn.addEventListener("click", function () {
-      openPackSelectorModal(product.id, "200g");
+      addToCart(product.id);
     });
 
-    footer.appendChild(priceBlock);
+    footer.appendChild(price);
     footer.appendChild(addBtn);
 
     body.appendChild(title);
     body.appendChild(desc);
-    body.appendChild(packChips);
+    body.appendChild(unit);
     body.appendChild(footer);
 
     card.appendChild(art);
@@ -360,8 +473,19 @@
         return (
           p.name.toLowerCase().indexOf(q) !== -1 ||
           p.description.toLowerCase().indexOf(q) !== -1 ||
-          p.categoryLabel.toLowerCase().indexOf(q) !== -1
+          p.categoryLabel.toLowerCase().indexOf(q) !== -1 ||
+          (p.weightText && p.weightText.toLowerCase().indexOf(q) !== -1)
         );
+      });
+    }
+
+    if (sortMode === "price-asc") {
+      filtered.sort(function (a, b) {
+        return a.price - b.price;
+      });
+    } else if (sortMode === "price-desc") {
+      filtered.sort(function (a, b) {
+        return b.price - a.price;
       });
     }
 
@@ -371,7 +495,7 @@
       const emptyBox = document.createElement("div");
       emptyBox.className = "empty-search-state";
       emptyBox.innerHTML =
-        "<p><strong>Không tìm thấy sản phẩm phù hợp với từ khóa vừa nhập.</strong><br>Bạn hãy thử tìm <em>không màu, lá dứa</em> hoặc <em>mix</em> nhé!</p>";
+        "<p><strong>Không tìm thấy sản phẩm phù hợp với từ khóa vừa nhập.</strong><br>Bạn hãy thử tìm <em>200g, 500g, 1kg, không màu, lá dứa</em> hoặc <em>mix</em> nhé!</p>";
       grid.appendChild(emptyBox);
       return;
     }
@@ -383,138 +507,24 @@
 
   function setupCatalogToolbarEvents() {
     const searchInput = document.getElementById("product-search-input");
+    const sortSelect = document.getElementById("product-sort-select");
+
     if (searchInput) {
+      if (searchQuery) {
+        searchInput.value = searchQuery;
+      }
       searchInput.addEventListener("input", function () {
         searchQuery = searchInput.value || "";
         renderProductsGrid();
       });
     }
-  }
 
-  // ======================== HỘP THOẠI CHỌN CỠ GÓI (200G / 500G / 1KG) ========================
-  function openPackSelectorModal(productId, initialPackId) {
-    const modal = document.getElementById("pack-selector-modal");
-    const product = findProduct(productId);
-    if (!modal || !product) return;
-
-    packModalProductId = product.id;
-    selectedPackId = findPack(initialPackId) ? initialPackId : packOptions[0].id;
-    selectedPackQty = 1;
-
-    const thumbBox = document.getElementById("pack-modal-thumb");
-    const badgeEl = document.getElementById("pack-modal-badge");
-    const titleEl = document.getElementById("pack-modal-title");
-
-    if (thumbBox) {
-      thumbBox.innerHTML = "";
-      const img = document.createElement("img");
-      img.src = product.image;
-      img.alt = product.name;
-      thumbBox.appendChild(img);
-    }
-    if (badgeEl) badgeEl.textContent = product.badge + " • " + product.categoryLabel;
-    if (titleEl) titleEl.textContent = product.name;
-
-    renderPackModalState();
-    modal.hidden = false;
-  }
-
-  function renderPackModalState() {
-    const listEl = document.getElementById("pack-options-list");
-    const qtyEl = document.getElementById("pack-qty-value");
-    const confirmBtn = document.getElementById("confirm-add-pack-btn");
-
-    if (listEl) {
-      listEl.innerHTML = "";
-      packOptions.forEach(function (pack) {
-        const isSelected = pack.id === selectedPackId;
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "pack-option-card" + (isSelected ? " is-selected" : "");
-        card.dataset.packId = pack.id;
-        card.setAttribute("role", "radio");
-        card.setAttribute("aria-checked", isSelected ? "true" : "false");
-
-        card.innerHTML =
-          '<span class="pack-opt-left">' +
-          '<span class="pack-radio-dot" aria-hidden="true"></span>' +
-          "<span>" +
-          '<span class="pack-opt-title">' +
-          pack.label +
-          "</span>" +
-          '<span class="pack-opt-desc">' +
-          pack.desc +
-          "</span>" +
-          "</span>" +
-          "</span>" +
-          '<span class="pack-opt-price">' +
-          formatVND(pack.price) +
-          "</span>";
-
-        card.addEventListener("click", function () {
-          selectedPackId = pack.id;
-          renderPackModalState();
-        });
-
-        listEl.appendChild(card);
+    if (sortSelect) {
+      sortSelect.addEventListener("change", function () {
+        sortMode = sortSelect.value || "default";
+        renderProductsGrid();
       });
     }
-
-    if (qtyEl) qtyEl.textContent = String(selectedPackQty);
-
-    const chosenPack = findPack(selectedPackId);
-    if (confirmBtn && chosenPack) {
-      const lineTotal = chosenPack.price * selectedPackQty;
-      confirmBtn.textContent =
-        "Thêm " + selectedPackQty + " " + chosenPack.shortLabel + " vào giỏ (" + formatVND(lineTotal) + ")";
-    }
-  }
-
-  function setupPackSelectorModal() {
-    const modal = document.getElementById("pack-selector-modal");
-    const closeBtn = document.getElementById("close-pack-modal");
-    const minusBtn = document.getElementById("pack-qty-minus");
-    const plusBtn = document.getElementById("pack-qty-plus");
-    const confirmBtn = document.getElementById("confirm-add-pack-btn");
-
-    if (!modal) return;
-
-    function closePackModal() {
-      modal.hidden = true;
-    }
-
-    if (closeBtn) {
-      closeBtn.addEventListener("click", closePackModal);
-    }
-    if (minusBtn) {
-      minusBtn.addEventListener("click", function () {
-        if (selectedPackQty > 1) {
-          selectedPackQty -= 1;
-          renderPackModalState();
-        }
-      });
-    }
-    if (plusBtn) {
-      plusBtn.addEventListener("click", function () {
-        selectedPackQty += 1;
-        renderPackModalState();
-      });
-    }
-    if (confirmBtn) {
-      confirmBtn.addEventListener("click", function () {
-        if (packModalProductId && selectedPackId) {
-          addPackToCart(packModalProductId, selectedPackId, selectedPackQty);
-          closePackModal();
-        }
-      });
-    }
-
-    modal.addEventListener("click", function (e) {
-      if (e.target === modal) closePackModal();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !modal.hidden) closePackModal();
-    });
   }
 
   // ======================== MODAL CHI TIẾT SẢN PHẨM ========================
@@ -530,6 +540,7 @@
     const titleEl = document.getElementById("detail-modal-title");
     const priceEl = document.getElementById("detail-modal-price");
     const descEl = document.getElementById("detail-modal-desc");
+    const unitEl = document.getElementById("detail-modal-unit");
     const originEl = document.getElementById("detail-modal-origin");
     const storageEl = document.getElementById("detail-modal-storage");
 
@@ -539,10 +550,9 @@
     }
     if (badgeEl) badgeEl.textContent = product.badge + " • " + product.categoryLabel;
     if (titleEl) titleEl.textContent = product.name;
-    if (priceEl) {
-      priceEl.textContent = formatVND(product.price) + " – " + formatVND(product.maxPrice || 122000);
-    }
+    if (priceEl) priceEl.textContent = formatVND(product.price);
     if (descEl) descEl.textContent = product.description;
+    if (unitEl) unitEl.textContent = product.unit;
     if (originEl) originEl.textContent = product.origin || "Châu Bình – Giồng Trôm, Bến Tre";
     if (storageEl) storageEl.textContent = product.storageTip || "Bảo quản nơi khô thoáng, mát mẻ.";
 
@@ -563,9 +573,10 @@
     if (closeBtn) closeBtn.addEventListener("click", closeDetail);
     if (addBtn) {
       addBtn.addEventListener("click", function () {
-        const pid = activeDetailProductId;
-        closeDetail();
-        if (pid) openPackSelectorModal(pid, "200g");
+        if (activeDetailProductId) {
+          addToCart(activeDetailProductId);
+          closeDetail();
+        }
       });
     }
     modal.addEventListener("click", function (e) {
@@ -577,40 +588,29 @@
   }
 
   // ======================== THAO TÁC GIỎ HÀNG ========================
-  function addPackToCart(productId, packId, qty) {
+  function addToCart(productId) {
     const product = findProduct(productId);
-    const pack = findPack(packId);
-    if (!product || !pack) return;
+    if (!product) return;
 
-    const addQty = Math.max(1, Number(qty) || 1);
-    const key = makeCartKey(product.id, pack.id);
     const existing = cart.find(function (item) {
-      return item.cartKey === key;
+      return item.productId === productId;
     });
 
     if (existing) {
-      existing.quantity += addQty;
+      existing.quantity += 1;
     } else {
-      cart.push({
-        cartKey: key,
-        productId: product.id,
-        packId: pack.id,
-        quantity: addQty
-      });
+      cart.push({ productId: productId, quantity: 1 });
     }
 
     saveCartToStorage();
     renderCart();
     clearFormBannerIfCartAdded();
-    showToast(
-      "Đã thêm " + addQty + " " + pack.shortLabel + ' "' + product.name + '" vào giỏ!',
-      true
-    );
+    showToast('Đã thêm "' + product.name + '" vào giỏ!', true);
   }
 
-  function updateCartQuantity(cartKey, delta) {
+  function updateCartQuantity(productId, delta) {
     const index = cart.findIndex(function (item) {
-      return item.cartKey === cartKey;
+      return item.productId === productId;
     });
     if (index === -1) return;
 
@@ -625,9 +625,9 @@
     renderCart();
   }
 
-  function removeFromCart(cartKey) {
+  function removeFromCart(productId) {
     cart = cart.filter(function (item) {
-      return item.cartKey !== cartKey;
+      return item.productId !== productId;
     });
     saveCartToStorage();
     renderCart();
@@ -645,10 +645,9 @@
 
     cart.forEach(function (entry) {
       const product = findProduct(entry.productId);
-      const pack = findPack(entry.packId);
-      if (product && pack) {
+      if (product) {
         totalItems += entry.quantity;
-        subtotal += pack.price * entry.quantity;
+        subtotal += product.price * entry.quantity;
       }
     });
 
@@ -693,12 +692,11 @@
       } else {
         cart.forEach(function (entry) {
           const product = findProduct(entry.productId);
-          const pack = findPack(entry.packId);
-          if (!product || !pack) return;
+          if (!product) return;
 
           const row = document.createElement("div");
           row.className = "cart-item";
-          row.dataset.cartKey = entry.cartKey;
+          row.dataset.cartProductId = product.id;
 
           const thumb = document.createElement("div");
           thumb.className = "cart-item-thumb";
@@ -716,15 +714,11 @@
           itemName.className = "cart-item-name";
           itemName.textContent = product.name;
 
-          const packTag = document.createElement("span");
-          packTag.className = "cart-item-pack-tag";
-          packTag.textContent = "Quy cách: " + pack.label;
-
           const meta = document.createElement("div");
           meta.className = "cart-item-meta";
-          const lineSubtotal = pack.price * entry.quantity;
+          const lineSubtotal = product.price * entry.quantity;
           meta.innerHTML =
-            formatVND(pack.price) +
+            formatVND(product.price) +
             " × " +
             entry.quantity +
             ' = <span class="cart-item-subtotal">' +
@@ -732,7 +726,6 @@
             "</span>";
 
           info.appendChild(itemName);
-          info.appendChild(packTag);
           info.appendChild(meta);
 
           const controls = document.createElement("div");
@@ -742,10 +735,10 @@
           minusBtn.type = "button";
           minusBtn.className = "qty-btn";
           minusBtn.dataset.action = "decrease";
-          minusBtn.setAttribute("aria-label", "Giảm số lượng " + product.name + " " + pack.label);
+          minusBtn.setAttribute("aria-label", "Giảm số lượng " + product.name);
           minusBtn.textContent = "−";
           minusBtn.addEventListener("click", function () {
-            updateCartQuantity(entry.cartKey, -1);
+            updateCartQuantity(product.id, -1);
           });
 
           const qtySpan = document.createElement("span");
@@ -756,21 +749,21 @@
           plusBtn.type = "button";
           plusBtn.className = "qty-btn";
           plusBtn.dataset.action = "increase";
-          plusBtn.setAttribute("aria-label", "Tăng số lượng " + product.name + " " + pack.label);
+          plusBtn.setAttribute("aria-label", "Tăng số lượng " + product.name);
           plusBtn.textContent = "+";
           plusBtn.addEventListener("click", function () {
-            updateCartQuantity(entry.cartKey, 1);
+            updateCartQuantity(product.id, 1);
           });
 
           const removeBtn = document.createElement("button");
           removeBtn.type = "button";
           removeBtn.className = "remove-item-btn";
           removeBtn.dataset.action = "remove";
-          removeBtn.setAttribute("aria-label", "Xóa " + product.name + " " + pack.label);
+          removeBtn.setAttribute("aria-label", "Xóa " + product.name + " khỏi giỏ hàng");
           removeBtn.title = "Xóa món này";
           removeBtn.textContent = "✕";
           removeBtn.addEventListener("click", function () {
-            removeFromCart(entry.cartKey);
+            removeFromCart(product.id);
           });
 
           controls.appendChild(minusBtn);
@@ -857,16 +850,14 @@
     const items = [];
     cart.forEach(function (entry) {
       const product = findProduct(entry.productId);
-      const pack = findPack(entry.packId);
-      if (!product || !pack) return;
+      if (!product) return;
       items.push({
         id: product.id,
         tenSanPham: product.name,
-        quyCachGoi: pack.label,
-        trongLuong: pack.weightText,
-        donGia: pack.price,
+        quyCachGoi: product.weightText || product.unit,
+        donGia: product.price,
         soLuong: entry.quantity,
-        thanhTien: pack.price * entry.quantity
+        thanhTien: product.price * entry.quantity
       });
     });
     return items;
@@ -1230,11 +1221,11 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    setupAnimatedHomeSearchBar();
     renderFeaturedProducts();
     renderCategoryFilters();
     renderProductsGrid();
     setupCatalogToolbarEvents();
-    setupPackSelectorModal();
     setupProductDetailModal();
     renderCart();
     setupCheckoutForm();

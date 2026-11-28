@@ -1,32 +1,5 @@
-// Danh mục sản phẩm thực tế của "Chút Ngọt Quê" – Châu Bình, Giồng Trôm, Bến Tre
-// Gồm 3 lựa chọn mứt dừa sợi mỏng sên tay truyền thống và 3 cỡ gói (200g, 500g, 1kg)
-
-window.PACK_OPTIONS = [
-  {
-    id: "200g",
-    label: "Gói dùng thử 200g",
-    shortLabel: "Gói 200g (Dùng thử)",
-    weightText: "200g",
-    price: 35000,
-    desc: "Nhỏ gọn nhâm nhi thử vị mứt quê"
-  },
-  {
-    id: "500g",
-    label: "Gói 500g",
-    shortLabel: "Gói 500g",
-    weightText: "500g",
-    price: 72000,
-    desc: "Vừa vặn cho bàn trà gia đình"
-  },
-  {
-    id: "1kg",
-    label: "Gói 1kg",
-    shortLabel: "Gói 1kg (Tiết kiệm)",
-    weightText: "1kg",
-    price: 122000,
-    desc: "Tiết kiệm nhất • Đãi khách & biếu quà"
-  }
-];
+// Danh mục 9 sản phẩm riêng biệt của "Chút Ngọt Quê" – Châu Bình, Giồng Trôm, Bến Tre
+// Tách riêng từng trọng lượng: Gói dùng thử 200g (35.000đ), Gói 500g (72.000đ), Gói 1kg (122.000đ)
 
 window.PRODUCT_CATEGORIES = [
   { id: "all", name: "Tất cả sản phẩm", icon: "🥥" },
@@ -36,62 +9,165 @@ window.PRODUCT_CATEGORIES = [
 ];
 
 window.PRODUCTS = [
+  // ==================== 1. DÒNG SỢI MỎNG KHÔNG MÀU SÊN TAY ====================
   {
-    id: "mut-dua-trang",
-    name: "Mứt Dừa Sợi Mỏng Không Màu Sên Tay",
+    id: "trang-200g",
+    name: "Mứt Dừa Sợi Mỏng Không Màu Sên Tay – Gói Dùng Thử 200g",
     category: "khong-mau",
     categoryLabel: "Truyền thống không màu",
-    description: "Cơm dừa Bến Tre bào sợi mỏng vừa ăn, sên tay thủ công cùng đường cát trắng tinh khiết. Giữ nguyên sắc trắng ngần tự nhiên, sợi mứt khô ráo bám lớp phấn đường mỏng, thơm béo vị dừa quê, không chất tẩy trắng.",
-    storageTip: "Cột kín miệng túi sau khi mở; để nơi khô ráo thoáng mát 15–20 ngày hoặc ngăn mát tủ lạnh 30 ngày.",
+    weightText: "Gói dùng thử 200g",
+    description: "Cơm dừa Bến Tre bào sợi mỏng vừa ăn, sên tay thủ công giữ sắc trắng tự nhiên, thơm béo dịu nhẹ. Gói nhỏ 200g tiện lợi để thưởng thức thử vị mứt quê.",
+    storageTip: "Cột kín miệng túi sau khi mở; để nơi khô thoáng 15–20 ngày hoặc ngăn mát tủ lạnh 30 ngày.",
     origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
     price: 35000,
-    maxPrice: 122000,
-    unit: "Tùy chọn gói 200g • 500g • 1kg",
+    unit: "Gói 200g đóng kín sạch sẽ",
     image: "images/mut-dua-trang-that.jpg",
-    imageAlt: "Ảnh thực tế mứt dừa sợi mỏng màu trắng truyền thống sên tay Chút Ngọt Quê",
+    imageAlt: "Mứt dừa sợi mỏng không màu sên tay gói dùng thử 200g",
     isSplitImage: false,
-    badge: "Vị nguyên bản",
-    accentColor: "#6f4518",
-    featured: true
+    badge: "Gói dùng thử 200g"
   },
   {
-    id: "mut-dua-la-dua",
-    name: "Mứt Dừa Sợi Mỏng Màu Lá Dứa Sên Tay",
+    id: "trang-500g",
+    name: "Mứt Dừa Sợi Mỏng Không Màu Sên Tay – Gói 500g",
+    category: "khong-mau",
+    categoryLabel: "Truyền thống không màu",
+    weightText: "Gói 500g",
+    description: "Sợi mứt dừa trắng ngần tự nhiên không chất tẩy trắng, sên lửa nhỏ ráo đường thơm bùi. Gói 500g vừa vặn cho bàn trà gia đình nhâm nhi mỗi ngày.",
+    storageTip: "Cột kín miệng túi sau khi mở; để nơi khô thoáng 15–20 ngày hoặc ngăn mát tủ lạnh 30 ngày.",
+    origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
+    price: 72000,
+    unit: "Gói 500g tiêu chuẩn gia đình",
+    image: "images/mut-dua-trang-that.jpg",
+    imageAlt: "Mứt dừa sợi mỏng không màu sên tay gói 500g",
+    isSplitImage: false,
+    badge: "Gói 500g"
+  },
+  {
+    id: "trang-1kg",
+    name: "Mứt Dừa Sợi Mỏng Không Màu Sên Tay – Gói 1kg",
+    category: "khong-mau",
+    categoryLabel: "Truyền thống không màu",
+    weightText: "Gói 1kg",
+    description: "Mứt dừa sợi mỏng truyền thống sên tay chuẩn vị Bến Tre xưa, sợi mứt khô ráo không chảy nước. Gói lớn 1kg tiết kiệm cho gia đình đông người hoặc biếu tặng.",
+    storageTip: "Cột kín miệng túi sau khi mở; để nơi khô thoáng 15–20 ngày hoặc ngăn mát tủ lạnh 30 ngày.",
+    origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
+    price: 122000,
+    unit: "Gói 1kg tiết kiệm",
+    image: "images/mut-dua-trang-that.jpg",
+    imageAlt: "Mứt dừa sợi mỏng không màu sên tay gói 1kg",
+    isSplitImage: false,
+    badge: "Gói 1kg tiết kiệm"
+  },
+
+  // ==================== 2. DÒNG SỢI MỎNG MÀU LÁ DỨA SÊN TAY ====================
+  {
+    id: "la-dua-200g",
+    name: "Mứt Dừa Sợi Mỏng Màu Lá Dứa Sên Tay – Gói Dùng Thử 200g",
     category: "la-dua",
     categoryLabel: "Hương lá dứa tươi",
-    description: "Sợi dừa mỏng dẻo thơm được ngâm cùng nước cốt lá dứa tươi hái vườn tạo sắc xanh non tự nhiên dịu mắt. Từng mẻ mứt sên lửa nhỏ dậy hương lá dứa thoang thoảng, ngọt thanh không gắt cổ.",
-    storageTip: "Tránh ánh nắng trực tiếp để giữ màu xanh tự nhiên của lá dứa; ngon tuyệt khi nhâm nhi cùng trà nóng.",
+    weightText: "Gói dùng thử 200g",
+    description: "Sợi dừa mỏng ngâm nước cốt lá dứa tươi hái vườn lên sắc xanh dịu tự nhiên, sên tay dậy mùi thơm thoang thoảng. Gói 200g nhỏ gọn dễ dùng thử.",
+    storageTip: "Tránh ánh nắng trực tiếp để giữ màu xanh lá dứa tự nhiên; ngon hơn khi dùng kèm trà nóng.",
     origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
     price: 35000,
-    maxPrice: 122000,
-    unit: "Tùy chọn gói 200g • 500g • 1kg",
+    unit: "Gói 200g đóng kín sạch sẽ",
     image: "images/mut-dua-la-dua-that.jpg",
-    imageAlt: "Ảnh thực tế mứt dừa sợi mỏng màu xanh lá dứa tự nhiên sên tay Chút Ngọt Quê",
+    imageAlt: "Mứt dừa sợi mỏng màu lá dứa sên tay gói dùng thử 200g",
     isSplitImage: false,
-    badge: "Thơm lá dứa vườn",
-    accentColor: "#14532d",
-    featured: true
+    badge: "Gói dùng thử 200g"
   },
   {
-    id: "mut-dua-mix-2-mau",
-    name: "Mứt Dừa Sợi Mỏng Mix 2 Màu Sên Tay (Trắng & Lá Dứa)",
+    id: "la-dua-500g",
+    name: "Mứt Dừa Sợi Mỏng Màu Lá Dứa Sên Tay – Gói 500g",
+    category: "la-dua",
+    categoryLabel: "Hương lá dứa tươi",
+    weightText: "Gói 500g",
+    description: "Mứt dừa sợi mỏng thấm đẫm hương lá dứa tươi vườn nhà Châu Bình – Giồng Trôm, ngọt thanh vừa miệng không gắt cổ. Gói 500g được các gia đình ưa chuộng.",
+    storageTip: "Tránh ánh nắng trực tiếp để giữ màu xanh lá dứa tự nhiên; ngon hơn khi dùng kèm trà nóng.",
+    origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
+    price: 72000,
+    unit: "Gói 500g tiêu chuẩn gia đình",
+    image: "images/mut-dua-la-dua-that.jpg",
+    imageAlt: "Mứt dừa sợi mỏng màu lá dứa sên tay gói 500g",
+    isSplitImage: false,
+    badge: "Gói 500g"
+  },
+  {
+    id: "la-dua-1kg",
+    name: "Mứt Dừa Sợi Mỏng Màu Lá Dứa Sên Tay – Gói 1kg",
+    category: "la-dua",
+    categoryLabel: "Hương lá dứa tươi",
+    weightText: "Gói 1kg",
+    description: "Mẻ mứt dừa sợi mỏng lá dứa sên tay không phẩm màu hóa học, sắc xanh mộc mạc bắt mắt. Gói 1kg kinh tế để bày đĩa tiếp khách hoặc làm quà quê.",
+    storageTip: "Tránh ánh nắng trực tiếp để giữ màu xanh lá dứa tự nhiên; ngon hơn khi dùng kèm trà nóng.",
+    origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
+    price: 122000,
+    unit: "Gói 1kg tiết kiệm",
+    image: "images/mut-dua-la-dua-that.jpg",
+    imageAlt: "Mứt dừa sợi mỏng màu lá dứa sên tay gói 1kg",
+    isSplitImage: false,
+    badge: "Gói 1kg tiết kiệm"
+  },
+
+  // ==================== 3. DÒNG SỢI MỎNG MIX 2 MÀU SÊN TAY ====================
+  {
+    id: "mix-200g",
+    name: "Mứt Dừa Sợi Mỏng Mix 2 Màu Sên Tay (Trắng & Lá Dứa) – Gói Dùng Thử 200g",
     category: "mix-2-mau",
-    categoryLabel: "Mix 2 vị truyền thống & lá dứa",
-    description: "Sự kết hợp hài hòa giữa mứt dừa sợi mỏng trắng truyền thống béo bùi và mứt dừa màu lá dứa thơm mát trong cùng một gói. Tiện lợi để thưởng thức trọn vẹn cả hai hương vị quê nhà hoặc bày đĩa đãi khách.",
-    storageTip: "Bảo quản nơi thoáng mát khô ráo 15–20 ngày, đóng kín túi sau mỗi lần dùng để sợi mứt luôn ráo đường.",
+    categoryLabel: "Mix 2 vị trắng & lá dứa",
+    weightText: "Gói dùng thử 200g",
+    description: "Kết hợp cả hai vị mứt dừa trắng truyền thống béo bùi và hương lá dứa thơm mát trong một gói nhỏ 200g, giúp bạn nếm thử trọn vẹn 2 hương vị cùng lúc.",
+    storageTip: "Bảo quản nơi khô thoáng 15–20 ngày, đóng kín túi sau mỗi lần dùng để sợi mứt luôn ráo đường.",
     origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
     price: 35000,
-    maxPrice: 122000,
-    unit: "Tùy chọn gói 200g • 500g • 1kg",
+    unit: "Gói 200g mix 2 màu",
     image: "images/mut-dua-mix-that.jpg",
     splitImages: [
       "images/mut-dua-trang-that.jpg",
       "images/mut-dua-la-dua-that.jpg"
     ],
-    imageAlt: "Khung ảnh kết hợp 2 vị mứt dừa sợi mỏng trắng truyền thống và xanh lá dứa sên tay",
+    imageAlt: "Mứt dừa sợi mỏng mix 2 màu trắng và lá dứa gói dùng thử 200g",
     isSplitImage: true,
-    badge: "Được chọn nhiều",
-    accentColor: "#9a3412",
-    featured: true
+    badge: "Gói dùng thử 200g"
+  },
+  {
+    id: "mix-500g",
+    name: "Mứt Dừa Sợi Mỏng Mix 2 Màu Sên Tay (Trắng & Lá Dứa) – Gói 500g",
+    category: "mix-2-mau",
+    categoryLabel: "Mix 2 vị trắng & lá dứa",
+    weightText: "Gói 500g",
+    description: "Hòa quyện đồng đều hai sắc trắng tinh khôi và xanh lá dứa dịu mắt trong gói 500g vừa vặn, bày lên khay trà gia đình vừa đẹp mắt vừa đủ vị.",
+    storageTip: "Bảo quản nơi khô thoáng 15–20 ngày, đóng kín túi sau mỗi lần dùng để sợi mứt luôn ráo đường.",
+    origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
+    price: 72000,
+    unit: "Gói 500g mix 2 màu",
+    image: "images/mut-dua-mix-that.jpg",
+    splitImages: [
+      "images/mut-dua-trang-that.jpg",
+      "images/mut-dua-la-dua-that.jpg"
+    ],
+    imageAlt: "Mứt dừa sợi mỏng mix 2 màu trắng và lá dứa gói 500g",
+    isSplitImage: true,
+    badge: "Gói 500g"
+  },
+  {
+    id: "mix-1kg",
+    name: "Mứt Dừa Sợi Mỏng Mix 2 Màu Sên Tay (Trắng & Lá Dứa) – Gói 1kg",
+    category: "mix-2-mau",
+    categoryLabel: "Mix 2 vị trắng & lá dứa",
+    weightText: "Gói 1kg",
+    description: "Gói lớn 1kg kết hợp trọn vẹn mứt dừa trắng nguyên bản và mứt lá dứa sên tay thơm lừng, lựa chọn tiết kiệm nhất để đãi khách hoặc biếu tặng người thân.",
+    storageTip: "Bảo quản nơi khô thoáng 15–20 ngày, đóng kín túi sau mỗi lần dùng để sợi mứt luôn ráo đường.",
+    origin: "Ấp Bình An, Xã Châu Bình, Giồng Trôm, Bến Tre",
+    price: 122000,
+    unit: "Gói 1kg mix 2 màu tiết kiệm",
+    image: "images/mut-dua-mix-that.jpg",
+    splitImages: [
+      "images/mut-dua-trang-that.jpg",
+      "images/mut-dua-la-dua-that.jpg"
+    ],
+    imageAlt: "Mứt dừa sợi mỏng mix 2 màu trắng và lá dứa gói 1kg",
+    isSplitImage: true,
+    badge: "Gói 1kg tiết kiệm"
   }
 ];

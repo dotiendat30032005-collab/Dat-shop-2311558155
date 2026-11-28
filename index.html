@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Chút Ngọt Quê – Mứt dừa sợi mỏng sên tay truyền thống và hương lá dứa tự nhiên chính gốc Châu Bình – Giồng Trôm, Bến Tre. Đủ cỡ gói 200g, 500g, 1kg, thanh toán COD.">
+  <meta name="description" content="Chút Ngọt Quê – Mứt dừa sợi mỏng sên tay truyền thống và hương lá dứa tự nhiên chính gốc Châu Bình – Giồng Trôm, Bến Tre. Đủ gói 200g, 500g, 1kg riêng biệt, thanh toán COD.">
   <title>Chút Ngọt Quê – Vị Ngọt Xứ Dừa, Đậm Tình Quê Hương</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A5%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
@@ -47,6 +47,30 @@
     </div>
   </header>
 
+  <!-- THANH TÌM KIẾM VIÊN THUỐC CHỮ CHẠY TỰ ĐỘNG (THEO MẪU VIDEO) -->
+  <div class="home-search-strip">
+    <div class="container home-search-inner">
+      <form class="pill-search-form" id="home-pill-search-form" role="search" autocomplete="off">
+        <label for="home-pill-search-input" class="sr-only">Tìm kiếm sản phẩm mứt dừa</label>
+        <input
+          type="text"
+          id="home-pill-search-input"
+          class="pill-search-input"
+          placeholder="Nhập tên sản phẩm..."
+        >
+        <button type="submit" class="pill-search-btn" aria-label="Tìm kiếm">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+        </button>
+
+        <!-- Gợi ý kết quả tức thì khi gõ -->
+        <div class="live-search-dropdown" id="live-search-dropdown" hidden></div>
+      </form>
+    </div>
+  </div>
+
   <main>
     <!-- BANNER CHÍNH TRANG CHỦ -->
     <section class="promo-banner" aria-labelledby="promo-heading">
@@ -78,7 +102,7 @@
             >
             <figcaption class="hero-photo-caption">
               <div class="caption-title">🥥 Mứt dừa sợi mỏng nhà làm chuẩn vị xưa</div>
-              <div class="caption-sub">Đủ gói dùng thử <strong>200g (35.000đ)</strong> • <strong>500g (72.000đ)</strong> • <strong>1kg (122.000đ)</strong></div>
+              <div class="caption-sub">Đủ gói dùng thử <strong>200g</strong> • <strong>500g</strong> • <strong>1kg</strong></div>
             </figcaption>
           </figure>
         </div>
@@ -113,37 +137,37 @@
           <span class="trust-icon" aria-hidden="true">⚖️</span>
           <div>
             <strong>3 Cỡ Gói Linh Hoạt</strong>
-            <p>Gói dùng thử 200g (35.000đ), 500g (72.000đ) và 1kg (122.000đ)</p>
+            <p>Gói dùng thử 200g, 500g và 1kg</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- KỆ 3 SẢN PHẨM CHÍNH CỦA CHÚT NGỌT QUÊ -->
-    <section class="section-block featured-section" aria-labelledby="featured-heading">
+    <!-- KỆ SẢN PHẨM CỦA CHÚT NGỌT QUÊ (TÁCH RIÊNG 200G, 500G, 1KG) -->
+    <section class="section-block featured-section" id="home-products-section" aria-labelledby="featured-heading">
       <div class="container">
         <div class="section-header">
           <div>
             <span class="section-eyebrow">SẢN PHẨM THẬT – HƯƠNG VỊ THẬT</span>
             <h2 id="featured-heading">Mứt Dừa Sợi Mỏng Sên Tay Chút Ngọt Quê</h2>
           </div>
-          <p class="section-subtitle">Bấm "+ Chọn gói mua" để chọn gói 200g dùng thử, 500g hoặc 1kg</p>
+          <p class="section-subtitle">Từng gói 200g, 500g và 1kg được tách riêng rõ ràng để bạn chọn mua nhanh</p>
         </div>
 
         <div class="products-grid products-grid-3" id="featured-products-grid">
-          <!-- Render 3 sản phẩm thật bằng script.js -->
+          <!-- Render 9 sản phẩm tách riêng bằng script.js -->
         </div>
 
         <div class="section-center-action">
-          <a href="san-pham.html" class="btn btn-primary btn-lg">Xem chi tiết tại trang Sản phẩm →</a>
+          <a href="san-pham.html" class="btn btn-primary btn-lg">Lọc theo vị tại trang Sản phẩm →</a>
         </div>
       </div>
     </section>
 
-    <!-- CÂU CHUYỆN BẾP MỨT QUÊ & CẢM NHẬN KHÁCH HÀNG -->
+    <!-- CÂU CHUYỆN CHÚT NGỌT QUÊ (ĐÃ BỎ PHẦN ĐÁNH GIÁ KHÔNG CẦN THIẾT) -->
     <section class="section-block story-reviews-section" aria-labelledby="story-heading">
       <div class="container">
-        <div class="story-banner-box">
+        <div class="story-banner-box story-banner-single">
           <div class="story-text-col">
             <span class="section-eyebrow">CÂU CHUYỆN CHÚT NGỌT QUÊ</span>
             <h2 id="story-heading">Giữ Trọn Vị Mứt Dừa Sợi Mỏng Truyền Thống Quê Nhà</h2>
@@ -151,23 +175,11 @@
               Giữa vùng đất rợp bóng dừa <strong>Ấp Bình An, Xã Châu Bình, Huyện Giồng Trôm, Bến Tre</strong>, <strong>Chút Ngọt Quê</strong> gắn bó với chảo mứt sên tay thủ công mộc mạc của gia đình.
             </p>
             <p>
-              Không chạy theo công nghiệp đại trà hay phẩm màu sặc sỡ, tụi mình chỉ làm đúng hai hương vị chân thật nhất: <strong>mứt dừa sợi mỏng trắng không màu</strong> và <strong>mứt dừa sợi mỏng lá dứa tươi</strong>, đóng thành từng gói 200g dùng thử đến 500g, 1kg để mọi gia đình đều dễ dàng thưởng thức cùng tách trà nóng.
+              Không chạy theo công nghiệp đại trà hay phẩm màu sặc sỡ, tụi mình chỉ làm đúng hai hương vị chân thật nhất: <strong>mứt dừa sợi mỏng trắng không màu</strong> và <strong>mứt dừa sợi mỏng màu lá dứa tươi</strong>, đóng sẵn từng gói dùng thử 200g, gói 500g và gói 1kg để mọi gia đình đều dễ dàng thưởng thức cùng tách trà nóng.
             </p>
             <div class="story-actions">
               <a href="chinh-sach.html" class="btn btn-outline-dark">Xem chính sách giao nhận</a>
               <a href="lien-he.html" class="btn btn-primary">Liên hệ đặt mứt</a>
-            </div>
-          </div>
-          <div class="reviews-col">
-            <div class="review-card">
-              <div class="review-stars" aria-label="5 trên 5 sao">★★★★★</div>
-              <p>"Mình mua gói dùng thử 200g ăn thử trước mà ưng quá phải đặt liền gói 1kg Mix 2 màu. Sợi mứt mỏng vừa ăn, khô ráo, thơm mùi lá dứa thật chứ không hắc hương liệu."</p>
-              <strong>— Chị Ngọc Hân (Quận 7, TP.HCM)</strong>
-            </div>
-            <div class="review-card">
-              <div class="review-stars" aria-label="5 trên 5 sao">★★★★★</div>
-              <p>"Đúng chuẩn vị mứt dừa quê hồi xưa má hay sên dịp Tết! Sợi trắng tinh không gắt đường, uống chung với bình trà nóng buổi chiều rất hợp."</p>
-              <strong>— Anh Minh Khôi (Ninh Kiều, Cần Thơ)</strong>
             </div>
           </div>
         </div>
@@ -211,42 +223,10 @@
   <!-- Thanh nổi xem nhanh giỏ hàng trên điện thoại -->
   <div class="mobile-cart-bar" id="mobile-cart-bar" hidden>
     <div class="mobile-cart-info">
-      <strong id="mobile-cart-count">0 món</strong>
+      <strong id="mobile-cart-count">0 gói</strong>
       <span id="mobile-cart-total">0đ</span>
     </div>
     <a href="gio-hang.html" class="btn btn-primary btn-sm">Xem giỏ &amp; Đặt hàng →</a>
-  </div>
-
-  <!-- Hộp thoại chọn cỡ gói (200g / 500g / 1kg) khi bấm Thêm vào giỏ -->
-  <div class="pack-modal-backdrop" id="pack-selector-modal" role="dialog" aria-modal="true" aria-labelledby="pack-modal-title" hidden>
-    <div class="pack-modal-card">
-      <button type="button" class="modal-close-x" id="close-pack-modal" aria-label="Đóng bảng chọn gói">✕</button>
-      <div class="pack-modal-header">
-        <div class="pack-modal-thumb" id="pack-modal-thumb"></div>
-        <div>
-          <span class="detail-badge" id="pack-modal-badge">Sên tay thủ công</span>
-          <h2 id="pack-modal-title">Chọn trọng lượng gói mứt</h2>
-        </div>
-      </div>
-
-      <p class="pack-modal-prompt">Chọn quy cách đóng gói bạn muốn mua:</p>
-      <div class="pack-options-list" id="pack-options-list" role="radiogroup" aria-label="Chọn quy cách gói">
-        <!-- Render 3 gói 200g, 500g, 1kg bằng script.js -->
-      </div>
-
-      <div class="pack-qty-row">
-        <span>Số lượng gói:</span>
-        <div class="pack-qty-stepper">
-          <button type="button" class="qty-btn" id="pack-qty-minus" aria-label="Giảm số lượng">−</button>
-          <span class="qty-value" id="pack-qty-value">1</span>
-          <button type="button" class="qty-btn" id="pack-qty-plus" aria-label="Tăng số lượng">+</button>
-        </div>
-      </div>
-
-      <button type="button" class="btn btn-primary btn-block btn-lg" id="confirm-add-pack-btn">
-        Thêm vào giỏ hàng (35.000đ)
-      </button>
-    </div>
   </div>
 
   <!-- Hộp thoại xem nhanh chi tiết sản phẩm -->
@@ -260,15 +240,15 @@
         <div class="detail-info-col">
           <span class="detail-badge" id="detail-modal-badge">Mứt dừa sên tay</span>
           <h2 id="detail-modal-title">Tên sản phẩm</h2>
-          <div class="detail-price" id="detail-modal-price">35.000đ – 122.000đ</div>
+          <div class="detail-price" id="detail-modal-price">0đ</div>
           <p class="detail-desc" id="detail-modal-desc"></p>
           <div class="detail-meta-box">
-            <div><strong>⚖️ Bảng giá 3 gói:</strong> 200g: <strong>35.000đ</strong> • 500g: <strong>72.000đ</strong> • 1kg: <strong>122.000đ</strong></div>
+            <div><strong>⚖️ Quy cách:</strong> <span id="detail-modal-unit"></span></div>
             <div><strong>📍 Nguồn gốc:</strong> <span id="detail-modal-origin"></span></div>
             <div><strong>🫙 Bảo quản:</strong> <span id="detail-modal-storage"></span></div>
           </div>
           <div class="detail-actions">
-            <button type="button" class="btn btn-primary btn-lg" id="detail-add-cart-btn">+ Chọn gói &amp; Thêm vào giỏ</button>
+            <button type="button" class="btn btn-primary btn-lg" id="detail-add-cart-btn">+ Thêm vào giỏ hàng</button>
             <a href="gio-hang.html" class="btn btn-outline-dark btn-lg">Đi tới giỏ hàng</a>
           </div>
         </div>

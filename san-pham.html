@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Danh mục mứt dừa sợi mỏng sên tay truyền thống không màu, màu lá dứa và mix 2 màu tại Chút Ngọt Quê – Châu Bình, Giồng Trôm, Bến Tre.">
+  <meta name="description" content="Danh mục 9 gói mứt dừa sợi mỏng sên tay không màu, màu lá dứa và mix 2 màu (gói 200g, 500g, 1kg) tại Chút Ngọt Quê – Châu Bình, Giồng Trôm, Bến Tre.">
   <title>Sản Phẩm Mứt Dừa Sên Tay – Chút Ngọt Quê</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A5%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
@@ -57,11 +57,11 @@
           <span>Sản phẩm</span>
         </nav>
         <h1>Mứt Dừa Sợi Mỏng Sên Tay Chút Ngọt Quê</h1>
-        <p>Chăm chút trong từng mẻ sên tay tại Châu Bình – Giồng Trôm. Đủ 3 quy cách: Gói dùng thử 200g (35.000đ), Gói 500g (72.000đ) và Gói 1kg (122.000đ).</p>
+        <p>Chăm chút trong từng mẻ sên tay tại Châu Bình – Giồng Trôm. Đủ gói dùng thử 200g, gói 500g và gói 1kg tách riêng tiện lợi.</p>
       </div>
     </section>
 
-    <!-- BỘ LỌC & LƯỚI 3 SẢN PHẨM -->
+    <!-- BỘ LỌC & LƯỚI 9 SẢN PHẨM -->
     <section class="section-block catalog-page-section" aria-label="Danh mục sản phẩm">
       <div class="container">
         <div class="catalog-toolbar">
@@ -75,21 +75,27 @@
               <input
                 type="search"
                 id="product-search-input"
-                placeholder="🔍 Tìm loại mứt: không màu, lá dứa, mix..."
+                placeholder="🔍 Tìm theo vị hoặc khối lượng (200g, 500g, 1kg)..."
               >
+            </div>
+            <div class="sort-box-wrap">
+              <label for="product-sort-select" class="sr-only">Sắp xếp theo giá</label>
+              <select id="product-sort-select">
+                <option value="default">Sắp xếp: Theo dòng vị</option>
+                <option value="price-asc">Giá: Thấp đến cao</option>
+                <option value="price-desc">Giá: Cao đến thấp</option>
+              </select>
             </div>
           </div>
         </div>
 
         <div class="products-grid products-grid-3" id="products-grid">
-          <!-- Render bằng script.js -->
+          <!-- Render 9 sản phẩm bằng script.js -->
         </div>
 
-        <!-- Bảng niêm yết quy cách đóng gói rõ ràng -->
         <div class="catalog-bottom-banner">
           <div>
-            <strong>⚖️ Bảng giá niêm yết đồng nhất cả 3 dòng mứt:</strong>
-            Gói dùng thử <strong>200g: 35.000đ</strong> • Gói gia đình <strong>500g: 72.000đ</strong> • Gói tiết kiệm <strong>1kg: 122.000đ</strong>.
+            <strong>🥥 Mứt sên mới mỗi tuần:</strong> Gói dùng thử 200g, gói 500g và gói 1kg đều được đóng túi sạch sẽ, kiểm tra hàng trước khi thanh toán COD.
           </div>
           <a href="gio-hang.html" class="btn btn-primary">Xem giỏ hàng &amp; Đặt đơn COD →</a>
         </div>
@@ -133,42 +139,10 @@
   <!-- Thanh nổi xem nhanh giỏ hàng trên điện thoại -->
   <div class="mobile-cart-bar" id="mobile-cart-bar" hidden>
     <div class="mobile-cart-info">
-      <strong id="mobile-cart-count">0 món</strong>
+      <strong id="mobile-cart-count">0 gói</strong>
       <span id="mobile-cart-total">0đ</span>
     </div>
     <a href="gio-hang.html" class="btn btn-primary btn-sm">Xem giỏ &amp; Đặt hàng →</a>
-  </div>
-
-  <!-- Hộp thoại chọn cỡ gói (200g / 500g / 1kg) khi bấm Thêm vào giỏ -->
-  <div class="pack-modal-backdrop" id="pack-selector-modal" role="dialog" aria-modal="true" aria-labelledby="pack-modal-title" hidden>
-    <div class="pack-modal-card">
-      <button type="button" class="modal-close-x" id="close-pack-modal" aria-label="Đóng bảng chọn gói">✕</button>
-      <div class="pack-modal-header">
-        <div class="pack-modal-thumb" id="pack-modal-thumb"></div>
-        <div>
-          <span class="detail-badge" id="pack-modal-badge">Sên tay thủ công</span>
-          <h2 id="pack-modal-title">Chọn trọng lượng gói mứt</h2>
-        </div>
-      </div>
-
-      <p class="pack-modal-prompt">Chọn quy cách đóng gói bạn muốn mua:</p>
-      <div class="pack-options-list" id="pack-options-list" role="radiogroup" aria-label="Chọn quy cách gói">
-        <!-- Render 3 gói 200g, 500g, 1kg bằng script.js -->
-      </div>
-
-      <div class="pack-qty-row">
-        <span>Số lượng gói:</span>
-        <div class="pack-qty-stepper">
-          <button type="button" class="qty-btn" id="pack-qty-minus" aria-label="Giảm số lượng">−</button>
-          <span class="qty-value" id="pack-qty-value">1</span>
-          <button type="button" class="qty-btn" id="pack-qty-plus" aria-label="Tăng số lượng">+</button>
-        </div>
-      </div>
-
-      <button type="button" class="btn btn-primary btn-block btn-lg" id="confirm-add-pack-btn">
-        Thêm vào giỏ hàng (35.000đ)
-      </button>
-    </div>
   </div>
 
   <!-- Hộp thoại xem nhanh chi tiết sản phẩm -->
@@ -182,15 +156,15 @@
         <div class="detail-info-col">
           <span class="detail-badge" id="detail-modal-badge">Mứt dừa sên tay</span>
           <h2 id="detail-modal-title">Tên sản phẩm</h2>
-          <div class="detail-price" id="detail-modal-price">35.000đ – 122.000đ</div>
+          <div class="detail-price" id="detail-modal-price">0đ</div>
           <p class="detail-desc" id="detail-modal-desc"></p>
           <div class="detail-meta-box">
-            <div><strong>⚖️ Bảng giá 3 gói:</strong> 200g: <strong>35.000đ</strong> • 500g: <strong>72.000đ</strong> • 1kg: <strong>122.000đ</strong></div>
+            <div><strong>⚖️ Quy cách:</strong> <span id="detail-modal-unit"></span></div>
             <div><strong>📍 Nguồn gốc:</strong> <span id="detail-modal-origin"></span></div>
             <div><strong>🫙 Bảo quản:</strong> <span id="detail-modal-storage"></span></div>
           </div>
           <div class="detail-actions">
-            <button type="button" class="btn btn-primary btn-lg" id="detail-add-cart-btn">+ Chọn gói &amp; Thêm vào giỏ</button>
+            <button type="button" class="btn btn-primary btn-lg" id="detail-add-cart-btn">+ Thêm vào giỏ hàng</button>
             <a href="gio-hang.html" class="btn btn-outline-dark btn-lg">Đi tới giỏ hàng</a>
           </div>
         </div>
