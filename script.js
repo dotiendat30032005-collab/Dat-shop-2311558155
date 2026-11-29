@@ -84,6 +84,95 @@
     return firestoreContextPromise;
   }
 
+  // Mã băm SHA-256 một chiều cho số điện thoại để tạo khóa chỉ mục bảo mật trên Firestore
+  function sha256FallbackHex(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+    const mathPow = Math.pow;
+    const maxWord = mathPow(2, 32);
+    let result = "";
+    const words = [];
+    const asciiBitLength = ascii.length * 8;
+    let hash = [];
+    const k = [];
+    let primeCounter = 0;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate += 1) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) {
+          isComposite[i] = candidate;
+        }
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        primeCounter += 1;
+      }
+    }
+    ascii += "\x80";
+    while ((ascii.length % 64) - 56) ascii += "\x00";
+    for (let i = 0; i < ascii.length; i += 1) {
+      const j = ascii.charCodeAt(i);
+      words[i >> 2] |= j << (((3 - i) % 4) * 8);
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+    for (let j = 0; j < words.length; ) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = hash.slice(0);
+      for (let i = 0; i < 64; i += 1) {
+        const w15 = w[i - 15];
+        const w2 = w[i - 2];
+        const a = hash[0];
+        const e = hash[4];
+        const temp1 =
+          hash[7] +
+          (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+          ((e & hash[5]) ^ (~e & hash[6])) +
+          k[i] +
+          (w[i] =
+            i < 16
+              ? w[i]
+              : (w[i - 16] +
+                  (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                  w[i - 7] +
+                  (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                0);
+        const temp2 =
+          (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+          ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+        hash.pop();
+      }
+      for (let i = 0; i < 8; i += 1) {
+        hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+    }
+    for (let i = 0; i < 8; i += 1) {
+      for (let j = 3; j + 1; j -= 1) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += (b < 16 ? "0" : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  async function hashPhoneForLookup(cleanPhoneDigits) {
+    const rawText = "chutngotque-bt-2026:" + String(cleanPhoneDigits || "").trim();
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      const buf = await window.crypto.subtle.digest(
+        "SHA-256",
+        new window.TextEncoder().encode(rawText)
+      );
+      return Array.from(new Uint8Array(buf))
+        .map(function (b) {
+          return (b < 16 ? "0" : "") + b.toString(16);
+        })
+        .join("");
+    }
+    return sha256FallbackHex(rawText);
+  }
+
   async function saveOrderToFirestore(orderCode, orderData) {
     const timeoutPromise = new Promise(function (_, reject) {
       window.setTimeout(function () {
@@ -93,11 +182,27 @@
 
     const writePromise = (async function () {
       const ctx = await getFirestoreContext();
-      const orderRef = ctx.firestoreMod.doc(ctx.db, "donhang", orderCode);
+      const fm = ctx.firestoreMod;
+      const cleanPhone = String(orderData.soDienThoai || "").replace(/[\s.\-()]/g, "");
+      const phoneHash = await hashPhoneForLookup(cleanPhone);
+
+      const batch = fm.writeBatch(ctx.db);
+      const orderRef = fm.doc(ctx.db, "donhang", orderCode);
       const payload = Object.assign({}, orderData, {
-        ngayTao: ctx.firestoreMod.serverTimestamp()
+        ngayTao: fm.serverTimestamp()
       });
-      await ctx.firestoreMod.setDoc(orderRef, payload);
+      batch.set(orderRef, payload);
+
+      if (/^[a-f0-9]{64}$/.test(phoneHash)) {
+        const phoneIdxRef = fm.doc(ctx.db, "tracuu_sdt", phoneHash, "don", orderCode);
+        batch.set(phoneIdxRef, {
+          maDonHang: orderCode,
+          thoiGianTaoISO: orderData.thoiGianTaoISO || new Date().toISOString(),
+          ngayTao: fm.serverTimestamp()
+        });
+      }
+
+      await batch.commit();
       return orderCode;
     })();
 
@@ -117,6 +222,70 @@
       const snap = await ctx.firestoreMod.getDoc(orderRef);
       if (!snap.exists()) return null;
       return snap.data();
+    })();
+
+    return Promise.race([readPromise, timeoutPromise]);
+  }
+
+  async function fetchOrdersByPhoneFromFirestore(cleanPhoneDigits) {
+    const timeoutPromise = new Promise(function (_, reject) {
+      window.setTimeout(function () {
+        reject(new Error("Quá thời gian kết nối máy chủ cơ sở dữ liệu."));
+      }, 15000);
+    });
+
+    const readPromise = (async function () {
+      const ctx = await getFirestoreContext();
+      const fm = ctx.firestoreMod;
+      const phoneHash = await hashPhoneForLookup(cleanPhoneDigits);
+
+      const codeSet = {};
+      const idxCol = fm.collection(ctx.db, "tracuu_sdt", phoneHash, "don");
+      const idxQuery = fm.query(idxCol, fm.limit(25));
+      const idxSnap = await fm.getDocs(idxQuery);
+
+      idxSnap.forEach(function (docSnap) {
+        const d = docSnap.data();
+        const code = d && d.maDonHang ? String(d.maDonHang).trim().toUpperCase() : docSnap.id;
+        if (/^CNQ-\d{6}-[A-Z0-9]{6,8}$/.test(code)) {
+          codeSet[code] = true;
+        }
+      });
+
+      // Bổ sung các mã đơn lưu cục bộ trên cùng thiết bị (hỗ trợ cả đơn đặt trước khi có chỉ mục)
+      loadRecentOrdersFromStorage().forEach(function (localItem) {
+        const localPhone = String(localItem.soDienThoai || "").replace(/[\s.\-()]/g, "");
+        const localCode = String(localItem.maDonHang || "").trim().toUpperCase();
+        if (localPhone === cleanPhoneDigits && /^CNQ-\d{6}-[A-Z0-9]{6,8}$/.test(localCode)) {
+          codeSet[localCode] = true;
+        }
+      });
+
+      const orderCodes = Object.keys(codeSet);
+      if (orderCodes.length === 0) return [];
+
+      const docs = await Promise.all(
+        orderCodes.map(function (code) {
+          return fm
+            .getDoc(fm.doc(ctx.db, "donhang", code))
+            .then(function (snap) {
+              return snap.exists() ? snap.data() : null;
+            })
+            .catch(function () {
+              return null;
+            });
+        })
+      );
+
+      return docs
+        .filter(function (orderData) {
+          if (!orderData) return false;
+          const storedPhone = String(orderData.soDienThoai || "").replace(/[\s.\-()]/g, "");
+          return storedPhone === cleanPhoneDigits;
+        })
+        .sort(function (a, b) {
+          return String(b.thoiGianTaoISO || "").localeCompare(String(a.thoiGianTaoISO || ""));
+        });
     })();
 
     return Promise.race([readPromise, timeoutPromise]);
@@ -1479,7 +1648,7 @@
         " đã đặt mua mứt dừa tại Chút Ngọt Quê. Đơn hàng COD của bạn đã được lưu vào hệ thống.";
     }
     if (trackLinkEl) {
-      trackLinkEl.href = "tra-cuu.html?madon=" + encodeURIComponent(orderCode);
+      trackLinkEl.href = "tra-cuu.html?sdt=" + encodeURIComponent(receiverPhone);
     }
 
     if (modal) {
@@ -1760,18 +1929,47 @@
     const phoneErr = document.getElementById("error-lookup-phone");
     const errorBanner = document.getElementById("lookup-error-banner");
     const placeholderCard = document.getElementById("lookup-placeholder-card");
-    const resultCard = document.getElementById("lookup-result-card");
+    const resultsListEl =
+      document.getElementById("lookup-results-list") ||
+      document.getElementById("lookup-result-card");
     const recentBox = document.getElementById("recent-orders-box");
     const recentPills = document.getElementById("recent-orders-pills");
 
     getFirestoreContext().catch(function () {});
 
+    function renderOrdersCollection(orders, cleanPhone) {
+      if (!resultsListEl) return;
+      resultsListEl.innerHTML = "";
+
+      if (orders.length > 1) {
+        const countBanner = document.createElement("div");
+        countBanner.className = "lookup-count-banner";
+        countBanner.textContent =
+          "Tìm thấy " +
+          orders.length +
+          " đơn hàng đặt bằng số " +
+          cleanPhone +
+          " (xếp mới nhất lên đầu):";
+        resultsListEl.appendChild(countBanner);
+      }
+
+      orders.forEach(function (orderData) {
+        const card = document.createElement("div");
+        card.className = "lookup-result-card card-box";
+        renderOrderLookupResult(card, orderData);
+        resultsListEl.appendChild(card);
+      });
+
+      resultsListEl.hidden = false;
+      resultsListEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
     async function performLookup() {
       if (isLookingUpOrder) return;
 
-      const rawCode = codeInput ? codeInput.value.trim().toUpperCase() : "";
       const rawPhone = phoneInput ? phoneInput.value.trim() : "";
       const cleanPhone = rawPhone.replace(/[\s.\-()]/g, "");
+      const rawCode = codeInput ? codeInput.value.trim().toUpperCase() : "";
 
       if (codeInput && codeInput.value !== rawCode) {
         codeInput.value = rawCode;
@@ -1780,24 +1978,9 @@
       let errCount = 0;
       let firstInvalid = null;
 
-      if (!rawCode) {
-        setFieldError(codeInput, codeErr, "Vui lòng nhập mã đơn hàng (ví dụ: CNQ-261129-...).");
-        firstInvalid = firstInvalid || codeInput;
-        errCount += 1;
-      } else if (!/^CNQ-\d{6}-[A-Z0-9]{6,8}$/.test(rawCode)) {
-        setFieldError(
-          codeInput,
-          codeErr,
-          "Mã đơn hàng chưa đúng định dạng (ví dụ hợp lệ: CNQ-261129-A7K9P2)."
-        );
-        firstInvalid = firstInvalid || codeInput;
-        errCount += 1;
-      } else {
-        setFieldError(codeInput, codeErr, "");
-      }
-
+      // Bắt buộc duy nhất Số điện thoại nhận hàng
       if (!rawPhone) {
-        setFieldError(phoneInput, phoneErr, "Vui lòng nhập số điện thoại nhận hàng.");
+        setFieldError(phoneInput, phoneErr, "Vui lòng nhập số điện thoại lúc đặt hàng.");
         firstInvalid = firstInvalid || phoneInput;
         errCount += 1;
       } else if (!isValidVietnamPhone(rawPhone)) {
@@ -1806,6 +1989,19 @@
         errCount += 1;
       } else {
         setFieldError(phoneInput, phoneErr, "");
+      }
+
+      // Mã đơn hàng KHÔNG bắt buộc — chỉ kiểm tra định dạng nếu khách có nhập
+      if (rawCode && !/^CNQ-\d{6}-[A-Z0-9]{6,8}$/.test(rawCode)) {
+        setFieldError(
+          codeInput,
+          codeErr,
+          "Mã đơn hàng chưa đúng định dạng (bỏ trống nếu chỉ muốn tìm theo số điện thoại)."
+        );
+        firstInvalid = firstInvalid || codeInput;
+        errCount += 1;
+      } else {
+        setFieldError(codeInput, codeErr, "");
       }
 
       if (errCount > 0) {
@@ -1827,42 +2023,53 @@
       }
 
       try {
-        const orderData = await fetchOrderFromFirestore(rawCode);
+        let matchedOrders = [];
+        if (rawCode) {
+          const singleOrder = await fetchOrderFromFirestore(rawCode);
+          const storedPhone =
+            singleOrder && singleOrder.soDienThoai
+              ? String(singleOrder.soDienThoai).replace(/[\s.\-()]/g, "")
+              : "";
+          if (singleOrder && storedPhone === cleanPhone) {
+            matchedOrders = [singleOrder];
+          }
+        } else {
+          matchedOrders = await fetchOrdersByPhoneFromFirestore(cleanPhone);
+        }
+
         isLookingUpOrder = false;
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.removeAttribute("aria-disabled");
-          submitBtn.textContent = "Kiểm tra đơn hàng";
+          submitBtn.textContent = "Xem đơn hàng của tôi";
         }
 
-        const storedPhone =
-          orderData && orderData.soDienThoai
-            ? String(orderData.soDienThoai).replace(/[\s.\-()]/g, "")
-            : "";
-
-        if (!orderData || storedPhone !== cleanPhone) {
-          if (resultCard) resultCard.hidden = true;
+        if (matchedOrders.length === 0) {
+          if (resultsListEl) resultsListEl.hidden = true;
           if (placeholderCard) placeholderCard.hidden = false;
           if (errorBanner) {
-            errorBanner.textContent =
-              "Không tìm thấy đơn hàng khớp với Mã đơn và Số điện thoại này. Vui lòng kiểm tra lại chính xác thông tin lúc đặt hàng.";
+            errorBanner.textContent = rawCode
+              ? "Không tìm thấy đơn hàng " +
+                rawCode +
+                " khớp với số điện thoại " +
+                cleanPhone +
+                ". Bạn có thể xóa trống ô Mã đơn hàng để xem tất cả đơn của số điện thoại này."
+              : "Chưa tìm thấy đơn hàng nào đặt bằng số điện thoại " +
+                cleanPhone +
+                ". Vui lòng kiểm tra lại số điện thoại lúc đặt hàng.";
             errorBanner.hidden = false;
           }
           return;
         }
 
         if (placeholderCard) placeholderCard.hidden = true;
-        if (resultCard) {
-          renderOrderLookupResult(resultCard, orderData);
-          resultCard.hidden = false;
-          resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+        renderOrdersCollection(matchedOrders, cleanPhone);
       } catch (err) {
         isLookingUpOrder = false;
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.removeAttribute("aria-disabled");
-          submitBtn.textContent = "Kiểm tra đơn hàng";
+          submitBtn.textContent = "Xem đơn hàng của tôi";
         }
         if (errorBanner) {
           errorBanner.textContent =
@@ -1875,24 +2082,31 @@
     const recentOrders = loadRecentOrdersFromStorage();
     if (recentBox && recentPills && recentOrders.length > 0) {
       recentPills.innerHTML = "";
+      const seenPhones = {};
       recentOrders.forEach(function (entry) {
+        const pDigits = String(entry.soDienThoai || "").replace(/[\s.\-()]/g, "");
+        if (!pDigits || seenPhones[pDigits]) return;
+        seenPhones[pDigits] = true;
+
         const pill = document.createElement("button");
         pill.type = "button";
         pill.className = "recent-order-pill";
-        pill.textContent = entry.maDonHang;
+        pill.textContent = "SĐT " + pDigits;
         pill.addEventListener("click", function () {
-          if (codeInput) codeInput.value = entry.maDonHang;
-          if (phoneInput) phoneInput.value = entry.soDienThoai;
+          if (phoneInput) phoneInput.value = pDigits;
+          if (codeInput) codeInput.value = "";
           performLookup();
         });
         recentPills.appendChild(pill);
       });
-      recentBox.hidden = false;
+      if (recentPills.children.length > 0) {
+        recentBox.hidden = false;
+      }
     }
 
     if (codeInput) {
       codeInput.addEventListener("input", function () {
-        if (codeInput.value.trim().length > 0) setFieldError(codeInput, codeErr, "");
+        setFieldError(codeInput, codeErr, "");
       });
     }
     if (phoneInput) {
@@ -1908,19 +2122,29 @@
 
     try {
       const params = new URLSearchParams(window.location.search);
-      const madon = params.get("madon");
-      if (madon && codeInput) {
-        const cleanMadon = madon.trim().toUpperCase();
+      const sdtParam = params.get("sdt");
+      const madonParam = params.get("madon");
+
+      if (sdtParam && phoneInput) {
+        phoneInput.value = sdtParam.trim();
+      }
+      if (madonParam && codeInput) {
+        const cleanMadon = madonParam.trim().toUpperCase();
         codeInput.value = cleanMadon;
-        const matchedRecent = recentOrders.find(function (r) {
-          return r.maDonHang === cleanMadon;
-        });
-        if (matchedRecent && phoneInput) {
-          phoneInput.value = matchedRecent.soDienThoai;
-          performLookup();
-        } else if (phoneInput) {
-          phoneInput.focus();
+        if (!sdtParam) {
+          const matchedRecent = recentOrders.find(function (r) {
+            return r.maDonHang === cleanMadon;
+          });
+          if (matchedRecent && phoneInput) {
+            phoneInput.value = matchedRecent.soDienThoai;
+          }
         }
+      }
+
+      if (phoneInput && isValidVietnamPhone(phoneInput.value.trim())) {
+        performLookup();
+      } else if (phoneInput) {
+        phoneInput.focus();
       }
     } catch (err) {
       // Bỏ qua

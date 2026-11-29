@@ -63,7 +63,7 @@
           <span>Tra cứu đơn hàng</span>
         </nav>
         <h1>Tra cứu trạng thái đơn hàng</h1>
-        <p>Nhập mã đơn hàng và số điện thoại đặt hàng để xem tiến độ xử lý &amp; giao nhận trực tiếp từ hệ thống.</p>
+        <p>Chỉ cần nhập số điện thoại lúc đặt hàng để xem các đơn bạn đã mua và tiến độ giao nhận trực tiếp từ hệ thống.</p>
       </div>
     </section>
 
@@ -72,27 +72,16 @@
         <div class="lookup-layout">
           <div class="lookup-form-card card-box">
             <h2>Thông tin tra cứu</h2>
-            <p class="order-helper-note">Hệ thống đối chiếu cả mã đơn và số điện thoại nhận hàng để bảo mật thông tin cá nhân của bạn.</p>
+            <p class="order-helper-note">Nhập số điện thoại nhận hàng để xem tất cả đơn đã đặt (không bắt buộc nhớ mã đơn hàng).</p>
 
             <div class="recent-orders-box" id="recent-orders-box" hidden>
-              <span class="recent-orders-label">Đơn vừa đặt trên thiết bị này (chạm để điền nhanh):</span>
+              <span class="recent-orders-label">Tra cứu nhanh đơn vừa đặt trên thiết bị này:</span>
               <div class="recent-orders-pills" id="recent-orders-pills"></div>
             </div>
 
             <div class="form-alert-error" id="lookup-error-banner" role="alert" hidden></div>
 
             <form id="order-lookup-form" novalidate>
-              <div class="form-group">
-                <label for="lookup-order-code">Mã đơn hàng <span class="required-mark">*</span></label>
-                <input
-                  type="text"
-                  id="lookup-order-code"
-                  placeholder="Ví dụ: CNQ-261129-123456"
-                  autocomplete="off"
-                >
-                <p class="field-error" id="error-lookup-code" role="alert" hidden></p>
-              </div>
-
               <div class="form-group">
                 <label for="lookup-order-phone">Số điện thoại nhận hàng <span class="required-mark">*</span></label>
                 <input
@@ -105,15 +94,26 @@
                 <p class="field-error" id="error-lookup-phone" role="alert" hidden></p>
               </div>
 
+              <div class="form-group">
+                <label for="lookup-order-code">Mã đơn hàng <span class="optional-label">(không bắt buộc)</span></label>
+                <input
+                  type="text"
+                  id="lookup-order-code"
+                  placeholder="Bỏ trống để xem tất cả đơn, hoặc nhập mã CNQ-..."
+                  autocomplete="off"
+                >
+                <p class="field-error" id="error-lookup-code" role="alert" hidden></p>
+              </div>
+
               <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-lookup-btn">
-                Kiểm tra đơn hàng
+                Xem đơn hàng của tôi
               </button>
             </form>
 
             <div class="lookup-forgot-note">
-              <strong>Quên mã đơn hàng?</strong>
+              <strong>Cần hỗ trợ thay đổi thông tin nhận hàng?</strong>
               <p>
-                Bạn có thể gửi yêu cầu tại mục <a href="lien-he.html?nhucau=don-hang">Liên hệ kiểm tra đơn</a>, gọi/nhắn Zalo <a href="tel:0399154451">0399 154 451</a> hoặc gửi email tới <a href="mailto:chutngotque@gmail.com">chutngotque@gmail.com</a>.
+                Bạn có thể nhắn tại mục <a href="lien-he.html?nhucau=don-hang">Liên hệ hỗ trợ đơn</a>, gọi/nhắn Zalo <a href="tel:0399154451">0399 154 451</a> hoặc gửi email tới <a href="mailto:chutngotque@gmail.com">chutngotque@gmail.com</a>.
               </p>
             </div>
           </div>
@@ -137,8 +137,8 @@
               </ul>
             </div>
 
-            <div class="lookup-result-card card-box" id="lookup-result-card" hidden>
-              <!-- Render chi tiết đơn hàng từ Firestore bằng script.js -->
+            <div class="lookup-results-list" id="lookup-results-list" hidden>
+              <!-- Render 1 hoặc nhiều đơn hàng của SĐT từ Firestore bằng script.js -->
             </div>
           </div>
         </div>

@@ -4,12 +4,26 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Bảng đơn hàng "donhang":
     // - Cho phép tạo đơn hàng mới (create)
-    // - Cho phép tra cứu ĐÚNG 1 đơn khi biết chính xác mã đơn (get)
-    // - CẤM quét danh sách đơn (list), cấm sửa/xóa từ trình duyệt
+    // - Cho phép đọc từng đơn theo mã đơn (get) để lấy trạng thái mới nhất chủ shop cập nhật
+    // - CẤM quét danh sách toàn bộ đơn (list), cấm sửa/xóa từ trình duyệt
     match /donhang/{orderId} {
       allow create: if true;
       allow get: if orderId.matches('^CNQ-[0-9]{6}-[A-Z0-9]{6,8}$');
       allow list, update, delete: if false;
+    }
+
+    // Chỉ mục tra cứu đơn hàng theo mã băm SHA-256 của số điện thoại khách hàng:
+    // Giúp khách chỉ cần nhập SĐT là xem được các đơn đã mua mà không lộ danh sách đơn toàn shop
+    match /tracuu_sdt/{phoneHash}/don/{orderId} {
+      allow create: if phoneHash.matches('^[a-f0-9]{64}$')
+                    && orderId.matches('^CNQ-[0-9]{6}-[A-Z0-9]{6,8}$')
+                    && request.resource.data.keys().hasAll(['maDonHang', 'thoiGianTaoISO'])
+                    && request.resource.data.maDonHang == orderId;
+      allow get: if phoneHash.matches('^[a-f0-9]{64}$');
+      allow list: if phoneHash.matches('^[a-f0-9]{64}$')
+                  && request.query.limit != null
+                  && request.query.limit <= 25;
+      allow update, delete: if false;
     }
 
     // Chỉ cho phép tạo tin nhắn liên hệ mới trong collection "lienhe"

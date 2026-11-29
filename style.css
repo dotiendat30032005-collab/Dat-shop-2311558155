@@ -1509,6 +1509,22 @@ a:hover {
   margin-bottom: 16px;
 }
 
+.lookup-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lookup-count-banner {
+  background-color: var(--green-50);
+  border: 1px solid #bbf7d0;
+  color: var(--green-900);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .lookup-code-heading {
   margin: 0 0 3px;
   font-size: 1.18rem;
