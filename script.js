@@ -1129,7 +1129,7 @@
         tamTinh: totals.subtotal,
         phiGiaoHang: 0,
         tongThanhToan: totals.total,
-        trangThai: "cho_xac_nhan",
+        trangThai: "cho xac nhan",
         thoiGianTaoISO: new Date().toISOString()
       };
 
@@ -1348,7 +1348,7 @@
         tenNhuCau: topicLabel,
         maDonHangLienQuan: orderCodeVal,
         noiDung: msgVal,
-        trangThai: "chua_xu_ly",
+        trangThai: "chua xu ly",
         thoiGianTaoISO: new Date().toISOString()
       };
 
@@ -1490,42 +1490,59 @@
 
   // ======================== TRANG TỰ TRA CỨU TRẠNG THÁI ĐƠN HÀNG ========================
   const ORDER_STATUS_META = {
-    cho_xac_nhan: {
+    "cho xac nhan": {
       label: "Chờ xác nhận",
       badgeClass: "status-badge-pending",
       stepIndex: 1
     },
-    da_xac_nhan: {
+    "da xac nhan": {
       label: "Đã xác nhận & đóng gói",
       badgeClass: "status-badge-confirmed",
       stepIndex: 2
     },
-    dang_dong_goi: {
+    "dang dong goi": {
       label: "Đang đóng gói mứt",
       badgeClass: "status-badge-confirmed",
       stepIndex: 2
     },
-    dang_giao: {
+    "dang giao": {
       label: "Đang giao hàng",
       badgeClass: "status-badge-shipping",
       stepIndex: 3
     },
-    da_giao: {
+    "da giao": {
       label: "Giao hàng thành công",
       badgeClass: "status-badge-done",
       stepIndex: 4
     },
-    hoan_tat: {
+    "hoan tat": {
       label: "Giao hàng thành công",
       badgeClass: "status-badge-done",
       stepIndex: 4
     },
-    da_huy: {
+    "da huy": {
+      label: "Đơn hàng đã hủy",
+      badgeClass: "status-badge-cancelled",
+      stepIndex: 0
+    },
+    huy: {
       label: "Đơn hàng đã hủy",
       badgeClass: "status-badge-cancelled",
       stepIndex: 0
     }
   };
+
+  function normalizeOrderStatusKey(raw) {
+    if (!raw) return "cho xac nhan";
+    return String(raw)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[đĐ]/g, "d")
+      .toLowerCase()
+      .replace(/[_\-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
   function formatVietnameseDateTime(isoStr) {
     if (!isoStr) return "—";
@@ -1550,8 +1567,8 @@
   function renderOrderLookupResult(container, orderData) {
     container.innerHTML = "";
 
-    const rawStatus = orderData.trangThai ? String(orderData.trangThai) : "cho_xac_nhan";
-    const statusMeta = ORDER_STATUS_META[rawStatus] || ORDER_STATUS_META.cho_xac_nhan;
+    const statusKey = normalizeOrderStatusKey(orderData.trangThai);
+    const statusMeta = ORDER_STATUS_META[statusKey] || ORDER_STATUS_META["cho xac nhan"];
 
     // 1. Hàng tiêu đề mã đơn + nhãn trạng thái
     const topBar = document.createElement("div");
