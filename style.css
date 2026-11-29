@@ -1412,6 +1412,13 @@ a:hover {
   margin-bottom: 14px;
   font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.5;
+}
+
+.form-alert-error a {
+  color: var(--danger-700);
+  text-decoration: underline;
+  font-weight: 700;
 }
 
 .form-alert-success {
@@ -1419,10 +1426,43 @@ a:hover {
   border: 1px solid #86efac;
   color: var(--green-900);
   border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  padding: 13px 15px;
   margin-bottom: 14px;
   font-size: 0.91rem;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.contact-success-title {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--green-900);
+}
+
+.contact-code-badge {
+  display: inline-block;
+  background-color: #ffffff;
+  border: 1px solid #86efac;
+  border-radius: 5px;
+  padding: 1px 7px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--green-900);
+}
+
+.contact-success-actions {
+  margin-top: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.86rem;
+}
+
+.contact-success-actions a {
+  color: var(--green-800);
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .form-group {

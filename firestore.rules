@@ -2,10 +2,36 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Chỉ cho phép tạo tài liệu mới trong collection "donhang"
-    // Cấm đọc, sửa, xóa từ trình duyệt
+    // Chỉ cho phép tạo đơn hàng mới trong collection "donhang"
+    // Cấm đọc, sửa, xóa từ trình duyệt để bảo mật thông tin khách hàng
     match /donhang/{orderId} {
       allow create: if true;
+      allow read, update, delete: if false;
+    }
+
+    // Chỉ cho phép tạo tin nhắn liên hệ mới trong collection "lienhe"
+    // Kiểm tra dữ liệu hợp lệ và cấm đọc, sửa, xóa từ trình duyệt
+    match /lienhe/{messageId} {
+      allow create: if request.resource.data.keys().hasAll([
+                        'maLienHe',
+                        'hoTen',
+                        'soDienThoai',
+                        'nhuCau',
+                        'tenNhuCau',
+                        'noiDung'
+                      ])
+                    && request.resource.data.maLienHe == messageId
+                    && request.resource.data.hoTen is string
+                    && request.resource.data.hoTen.size() > 0
+                    && request.resource.data.hoTen.size() <= 150
+                    && request.resource.data.soDienThoai is string
+                    && request.resource.data.soDienThoai.size() >= 9
+                    && request.resource.data.soDienThoai.size() <= 25
+                    && request.resource.data.nhuCau is string
+                    && request.resource.data.nhuCau.size() <= 50
+                    && request.resource.data.noiDung is string
+                    && request.resource.data.noiDung.size() >= 5
+                    && request.resource.data.noiDung.size() <= 3000;
       allow read, update, delete: if false;
     }
 

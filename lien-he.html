@@ -149,6 +149,16 @@
                 </select>
               </div>
 
+              <div class="form-group" id="contact-order-code-group" hidden>
+                <label for="contact-order-code">Mã đơn hàng <span class="optional-label">(nếu nhớ)</span></label>
+                <input
+                  type="text"
+                  id="contact-order-code"
+                  placeholder="Ví dụ: CNQ-261129-123456 (có thể bỏ trống nếu quên mã)"
+                  autocomplete="off"
+                >
+              </div>
+
               <div class="form-group">
                 <label for="contact-message">Lời nhắn <span class="required-mark">*</span></label>
                 <textarea
@@ -159,7 +169,7 @@
                 <p class="field-error" id="error-contact-message" role="alert" hidden></p>
               </div>
 
-              <button type="submit" class="btn btn-primary btn-block btn-lg">
+              <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-contact-btn">
                 Gửi tin nhắn
               </button>
             </form>

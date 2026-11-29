@@ -26,6 +26,7 @@
 
   let firestoreContextPromise = null;
   let isSubmittingOrder = false;
+  let isSubmittingContact = false;
 
   const products = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
   const categories = Array.isArray(window.PRODUCT_CATEGORIES) ? window.PRODUCT_CATEGORIES : [];
@@ -97,6 +98,26 @@
       });
       await ctx.firestoreMod.setDoc(orderRef, payload);
       return orderCode;
+    })();
+
+    return Promise.race([writePromise, timeoutPromise]);
+  }
+
+  async function saveContactToFirestore(contactCode, contactData) {
+    const timeoutPromise = new Promise(function (_, reject) {
+      window.setTimeout(function () {
+        reject(new Error("Quá thời gian kết nối máy chủ cơ sở dữ liệu."));
+      }, 15000);
+    });
+
+    const writePromise = (async function () {
+      const ctx = await getFirestoreContext();
+      const contactRef = ctx.firestoreMod.doc(ctx.db, "lienhe", contactCode);
+      const payload = Object.assign({}, contactData, {
+        ngayTao: ctx.firestoreMod.serverTimestamp()
+      });
+      await ctx.firestoreMod.setDoc(contactRef, payload);
+      return contactCode;
     })();
 
     return Promise.race([writePromise, timeoutPromise]);
@@ -1078,14 +1099,47 @@
     });
   }
 
-  // ======================== BIỂU MẪU TRANG LIÊN HỆ ========================
+  // ======================== BIỂU MẪU TRANG LIÊN HỆ (LƯU THẬT LÊN FIRESTORE) ========================
+  const CONTACT_TOPIC_LABELS = {
+    "tu-van": "Tư vấn mua lẻ (200g / 500g / 1kg)",
+    "dat-si": "Hỏi giá sỉ / Đặt số lượng lớn",
+    "don-hang": "Kiểm tra đơn hàng đã đặt",
+    "khac": "Nội dung khác"
+  };
+
+  function generateContactCode() {
+    const now = new Date();
+    const yy = String(now.getFullYear()).slice(-2);
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    const rand = Math.floor(100000 + Math.random() * 900000);
+    return "LH-" + yy + mm + dd + "-" + rand;
+  }
+
+  function translateContactFirestoreError(err) {
+    const code = err && err.code ? String(err.code) : "";
+    if (code === "permission-denied") {
+      return "Hệ thống từ chối quyền ghi tin nhắn (permission-denied). Nội dung bạn nhập vẫn được giữ nguyên bên dưới.";
+    }
+    if (code === "unavailable" || code === "deadline-exceeded") {
+      return "Không thể kết nối đến máy chủ lưu tin nhắn. Nội dung bạn nhập vẫn được giữ nguyên, vui lòng kiểm tra mạng và bấm gửi lại.";
+    }
+    return "Chưa thể lưu tin nhắn lên hệ thống do gián đoạn kết nối. Nội dung bạn nhập vẫn được giữ nguyên bên dưới.";
+  }
+
   function setupContactForm() {
     const contactForm = document.getElementById("contact-form");
     if (!contactForm) return;
 
     const nameInput = document.getElementById("contact-name");
     const phoneInput = document.getElementById("contact-phone");
+    const topicSelect = document.getElementById("contact-topic");
+    const orderCodeGroup = document.getElementById("contact-order-code-group");
+    const orderCodeInput = document.getElementById("contact-order-code");
     const msgInput = document.getElementById("contact-message");
+    const submitBtn =
+      document.getElementById("submit-contact-btn") ||
+      contactForm.querySelector('button[type="submit"]');
 
     const nameErr = document.getElementById("error-contact-name");
     const phoneErr = document.getElementById("error-contact-phone");
@@ -1094,9 +1148,47 @@
     const successBanner = document.getElementById("contact-success-banner");
     const errorBanner = document.getElementById("contact-error-banner");
 
+    // Khởi tạo sẵn kết nối Firestore để bấm gửi phản hồi nhanh
+    getFirestoreContext().catch(function () {});
+
+    function syncTopicUI() {
+      const topicVal = topicSelect ? topicSelect.value : "tu-van";
+      const isOrderLookup = topicVal === "don-hang";
+      if (orderCodeGroup) {
+        orderCodeGroup.hidden = !isOrderLookup;
+      }
+      if (msgInput) {
+        msgInput.placeholder = isOrderLookup
+          ? "Nhập thông tin cần kiểm tra (thời gian đặt, gói mứt đã mua hoặc yêu cầu hỗ trợ đơn hàng)..."
+          : "Ghi số lượng cần mua, tỉnh/thành nhận hàng hoặc câu hỏi của bạn...";
+      }
+    }
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const nhucau = params.get("nhucau");
+      const madon = params.get("madon");
+      if (topicSelect && nhucau && Object.prototype.hasOwnProperty.call(CONTACT_TOPIC_LABELS, nhucau)) {
+        topicSelect.value = nhucau;
+      }
+      if (orderCodeInput && madon) {
+        orderCodeInput.value = madon.trim();
+      }
+    } catch (err) {
+      // Bỏ qua
+    }
+
+    syncTopicUI();
+
+    if (topicSelect) {
+      topicSelect.addEventListener("change", syncTopicUI);
+    }
+
     if (nameInput) {
       nameInput.addEventListener("input", function () {
-        if (nameInput.value.trim().length > 0) setFieldError(nameInput, nameErr, "");
+        if (nameInput.value.trim().length > 0 && nameInput.value.trim().length <= 150) {
+          setFieldError(nameInput, nameErr, "");
+        }
       });
     }
     if (phoneInput) {
@@ -1106,15 +1198,25 @@
     }
     if (msgInput) {
       msgInput.addEventListener("input", function () {
-        if (msgInput.value.trim().length >= 5) setFieldError(msgInput, msgErr, "");
+        const len = msgInput.value.trim().length;
+        if (len >= 5 && len <= 3000) setFieldError(msgInput, msgErr, "");
       });
     }
 
-    contactForm.addEventListener("submit", function (e) {
+    contactForm.addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (isSubmittingContact) return;
 
       const nameVal = nameInput ? nameInput.value.trim() : "";
       const phoneVal = phoneInput ? phoneInput.value.trim() : "";
+      const cleanPhoneDigits = phoneVal.replace(/[\s.\-()]/g, "");
+      const topicVal =
+        topicSelect && Object.prototype.hasOwnProperty.call(CONTACT_TOPIC_LABELS, topicSelect.value)
+          ? topicSelect.value
+          : "tu-van";
+      const topicLabel = CONTACT_TOPIC_LABELS[topicVal];
+      const orderCodeVal =
+        topicVal === "don-hang" && orderCodeInput ? orderCodeInput.value.trim().slice(0, 50) : "";
       const msgVal = msgInput ? msgInput.value.trim() : "";
 
       let errorCount = 0;
@@ -1122,6 +1224,10 @@
 
       if (!nameVal) {
         setFieldError(nameInput, nameErr, "Vui lòng nhập họ và tên của bạn.");
+        firstInvalid = firstInvalid || nameInput;
+        errorCount += 1;
+      } else if (nameVal.length > 150) {
+        setFieldError(nameInput, nameErr, "Họ và tên tối đa 150 ký tự.");
         firstInvalid = firstInvalid || nameInput;
         errorCount += 1;
       } else {
@@ -1144,6 +1250,10 @@
         setFieldError(msgInput, msgErr, "Vui lòng nhập nội dung cần trao đổi (ít nhất 5 ký tự).");
         firstInvalid = firstInvalid || msgInput;
         errorCount += 1;
+      } else if (msgVal.length > 3000) {
+        setFieldError(msgInput, msgErr, "Lời nhắn tối đa 3.000 ký tự.");
+        firstInvalid = firstInvalid || msgInput;
+        errorCount += 1;
       } else {
         setFieldError(msgInput, msgErr, "");
       }
@@ -1158,17 +1268,110 @@
         return;
       }
 
-      if (errorBanner) errorBanner.hidden = true;
-      if (successBanner) {
-        successBanner.textContent =
-          "Đã nhận tin nhắn của " +
-          nameVal +
-          ". Chút Ngọt Quê (0399 154 451) sẽ liên hệ lại qua số " +
-          phoneVal +
-          " trong giờ làm việc gần nhất.";
-        successBanner.hidden = false;
+      if (errorBanner) {
+        errorBanner.hidden = true;
+        errorBanner.textContent = "";
       }
-      contactForm.reset();
+      if (successBanner) {
+        successBanner.hidden = true;
+        successBanner.textContent = "";
+      }
+
+      const contactCode = generateContactCode();
+      const contactPayload = {
+        cuaHang: "Chút Ngọt Quê",
+        maLienHe: contactCode,
+        hoTen: nameVal,
+        soDienThoai: cleanPhoneDigits,
+        nhuCau: topicVal,
+        tenNhuCau: topicLabel,
+        maDonHangLienQuan: orderCodeVal,
+        noiDung: msgVal,
+        trangThai: "chua_xu_ly",
+        thoiGianTaoISO: new Date().toISOString()
+      };
+
+      isSubmittingContact = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang gửi tin nhắn...";
+      }
+
+      try {
+        await saveContactToFirestore(contactCode, contactPayload);
+        isSubmittingContact = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Gửi tin nhắn";
+        }
+
+        contactForm.reset();
+        syncTopicUI();
+
+        if (successBanner) {
+          successBanner.innerHTML = "";
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "contact-success-title";
+          titleSpan.textContent = "Đã gửi và lưu tin nhắn thành công!";
+
+          const bodySpan = document.createElement("span");
+          bodySpan.appendChild(document.createTextNode("Mã tiếp nhận: "));
+          const codeBadge = document.createElement("span");
+          codeBadge.className = "contact-code-badge";
+          codeBadge.textContent = contactCode;
+          bodySpan.appendChild(codeBadge);
+
+          const detailNote =
+            " — Chút Ngọt Quê đã ghi nhận yêu cầu \"" +
+            topicLabel +
+            "\"" +
+            (orderCodeVal ? " (Mã đơn: " + orderCodeVal + ")" : "") +
+            " của " +
+            nameVal +
+            " và sẽ liên hệ lại qua số " +
+            cleanPhoneDigits +
+            " trong giờ làm việc gần nhất.";
+          bodySpan.appendChild(document.createTextNode(detailNote));
+
+          const actionDiv = document.createElement("div");
+          actionDiv.className = "contact-success-actions";
+          const zaloLink = document.createElement("a");
+          zaloLink.href = "https://zalo.me/0399154451";
+          zaloLink.target = "_blank";
+          zaloLink.rel = "noopener noreferrer";
+          zaloLink.textContent = "Cần gấp? Nhắn Zalo 0399 154 451 ↗";
+          actionDiv.appendChild(zaloLink);
+
+          successBanner.appendChild(titleSpan);
+          successBanner.appendChild(bodySpan);
+          successBanner.appendChild(actionDiv);
+          successBanner.hidden = false;
+          successBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } catch (err) {
+        isSubmittingContact = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Gửi tin nhắn";
+        }
+
+        if (errorBanner) {
+          errorBanner.innerHTML = "";
+          const errText = document.createElement("span");
+          errText.textContent = translateContactFirestoreError(err) + " Bạn có thể bấm gửi lại hoặc ";
+          const zaloFallback = document.createElement("a");
+          zaloFallback.href = "https://zalo.me/0399154451";
+          zaloFallback.target = "_blank";
+          zaloFallback.rel = "noopener noreferrer";
+          zaloFallback.textContent = "nhắn trực tiếp Zalo 0399 154 451 ↗";
+          errorBanner.appendChild(errText);
+          errorBanner.appendChild(zaloFallback);
+          errorBanner.appendChild(document.createTextNode("."));
+          errorBanner.hidden = false;
+          errorBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
     });
   }
 
