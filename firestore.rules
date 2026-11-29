@@ -2,11 +2,14 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Chỉ cho phép tạo đơn hàng mới trong collection "donhang"
-    // Cấm đọc, sửa, xóa từ trình duyệt để bảo mật thông tin khách hàng
+    // Bảng đơn hàng "donhang":
+    // - Cho phép tạo đơn hàng mới (create)
+    // - Cho phép tra cứu ĐÚNG 1 đơn khi biết chính xác mã đơn (get)
+    // - CẤM quét danh sách đơn (list), cấm sửa/xóa từ trình duyệt
     match /donhang/{orderId} {
       allow create: if true;
-      allow read, update, delete: if false;
+      allow get: if orderId.matches('^CNQ-[0-9]{6}-[A-Z0-9]{6,8}$');
+      allow list, update, delete: if false;
     }
 
     // Chỉ cho phép tạo tin nhắn liên hệ mới trong collection "lienhe"

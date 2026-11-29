@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tra cứu trạng thái đơn hàng mứt dừa sên tay Chút Ngọt Quê theo mã đơn hàng và số điện thoại nhận hàng. Hỗ trợ: 0399 154 451 – chutngotque@gmail.com.">
+  <title>Tra Cứu Đơn Hàng – Chút Ngọt Quê</title>
+  <link rel="icon" type="image/svg+xml" href="images/logo-mark.svg">
+  <link rel="alternate icon" type="image/png" href="images/logo-mark.png">
+  <link rel="apple-touch-icon" href="images/logo-mark.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="lookup">
+  <div class="top-utility-bar">
+    <div class="container utility-inner">
+      <span>Cơ sở mứt dừa sên tay Ấp Bình An, Châu Bình, Giồng Trôm, Bến Tre</span>
+      <div class="utility-right">
+        <span>Thứ 2 – Thứ 6: 08:00 – 17:00</span>
+        <span class="utility-sep" aria-hidden="true">|</span>
+        <a href="mailto:chutngotque@gmail.com">chutngotque@gmail.com</a>
+        <span class="utility-sep" aria-hidden="true">|</span>
+        <a href="tel:0399154451">Đặt hàng / Zalo: 0399 154 451</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Trang chủ Chút Ngọt Quê">
+        <img src="images/logo-mark.svg" alt="" class="brand-logo-mark" width="40" height="40" aria-hidden="true">
+        <span class="brand-text">
+          <strong>Chút Ngọt Quê</strong>
+          <small>Châu Bình – Giồng Trôm, Bến Tre</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="san-pham.html" class="nav-link">Sản phẩm</a>
+        <a href="tra-cuu.html" class="nav-link is-active" aria-current="page">Tra cứu đơn</a>
+        <a href="chinh-sach.html" class="nav-link">Chính sách</a>
+        <a href="lien-he.html" class="nav-link">Liên hệ</a>
+      </nav>
+
+      <a href="gio-hang.html" class="cart-trigger-btn" id="header-cart-btn" aria-label="Giỏ hàng">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="cart-label">Giỏ hàng</span>
+        <span class="cart-badge" id="cart-count-badge">0</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="subpage-header-clean">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Đường dẫn trang">
+          <a href="index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Tra cứu đơn hàng</span>
+        </nav>
+        <h1>Tra cứu trạng thái đơn hàng</h1>
+        <p>Nhập mã đơn hàng và số điện thoại đặt hàng để xem tiến độ xử lý &amp; giao nhận trực tiếp từ hệ thống.</p>
+      </div>
+    </section>
+
+    <section class="section-block lookup-page-section">
+      <div class="container">
+        <div class="lookup-layout">
+          <div class="lookup-form-card card-box">
+            <h2>Thông tin tra cứu</h2>
+            <p class="order-helper-note">Hệ thống đối chiếu cả mã đơn và số điện thoại nhận hàng để bảo mật thông tin cá nhân của bạn.</p>
+
+            <div class="recent-orders-box" id="recent-orders-box" hidden>
+              <span class="recent-orders-label">Đơn vừa đặt trên thiết bị này (chạm để điền nhanh):</span>
+              <div class="recent-orders-pills" id="recent-orders-pills"></div>
+            </div>
+
+            <div class="form-alert-error" id="lookup-error-banner" role="alert" hidden></div>
+
+            <form id="order-lookup-form" novalidate>
+              <div class="form-group">
+                <label for="lookup-order-code">Mã đơn hàng <span class="required-mark">*</span></label>
+                <input
+                  type="text"
+                  id="lookup-order-code"
+                  placeholder="Ví dụ: CNQ-261129-123456"
+                  autocomplete="off"
+                >
+                <p class="field-error" id="error-lookup-code" role="alert" hidden></p>
+              </div>
+
+              <div class="form-group">
+                <label for="lookup-order-phone">Số điện thoại nhận hàng <span class="required-mark">*</span></label>
+                <input
+                  type="tel"
+                  id="lookup-order-phone"
+                  placeholder="Ví dụ: 0912345678"
+                  inputmode="tel"
+                  autocomplete="tel"
+                >
+                <p class="field-error" id="error-lookup-phone" role="alert" hidden></p>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-lookup-btn">
+                Kiểm tra đơn hàng
+              </button>
+            </form>
+
+            <div class="lookup-forgot-note">
+              <strong>Quên mã đơn hàng?</strong>
+              <p>
+                Bạn có thể gửi yêu cầu tại mục <a href="lien-he.html?nhucau=don-hang">Liên hệ kiểm tra đơn</a>, gọi/nhắn Zalo <a href="tel:0399154451">0399 154 451</a> hoặc gửi email tới <a href="mailto:chutngotque@gmail.com">chutngotque@gmail.com</a>.
+              </p>
+            </div>
+          </div>
+
+          <div class="lookup-result-wrap">
+            <div class="lookup-empty-placeholder card-box" id="lookup-placeholder-card">
+              <h2>Hướng dẫn các mốc trạng thái đơn</h2>
+              <ul class="status-guide-list">
+                <li>
+                  <strong>1. Chờ xác nhận:</strong> Đơn hàng đã lưu vào hệ thống, cơ sở sẽ gọi điện xác nhận trước khi đóng gói.
+                </li>
+                <li>
+                  <strong>2. Đã xác nhận &amp; đóng gói:</strong> Bếp đang chuẩn bị các gói mứt dừa mới đúng khối lượng bạn đặt.
+                </li>
+                <li>
+                  <strong>3. Đang giao hàng:</strong> Kiện hàng đã bàn giao cho bưu cục chuyển đến địa chỉ của bạn.
+                </li>
+                <li>
+                  <strong>4. Giao thành công:</strong> Bạn đã kiểm tra kiện mứt và thanh toán COD hoàn tất.
+                </li>
+              </ul>
+            </div>
+
+            <div class="lookup-result-card card-box" id="lookup-result-card" hidden>
+              <!-- Render chi tiết đơn hàng từ Firestore bằng script.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo" aria-label="Trang chủ Chút Ngọt Quê">
+          <img src="images/logo-mark.svg" alt="" class="footer-logo-mark" width="38" height="38" aria-hidden="true">
+          <span class="footer-logo-text">
+            <strong>Chút Ngọt Quê</strong>
+            <small>Mứt dừa sên tay Bến Tre</small>
+          </span>
+        </a>
+        <p>Cơ sở sản xuất mứt dừa sợi mỏng sên tay truyền thống không màu và hương lá dứa tươi tự nhiên tại Châu Bình – Giồng Trôm, Bến Tre.</p>
+      </div>
+
+      <div class="footer-contact">
+        <h3>Thông tin liên hệ</h3>
+        <ul>
+          <li><strong>Địa chỉ:</strong> Ấp Bình An, Xã Châu Bình, Huyện Giồng Trôm, Tỉnh Bến Tre</li>
+          <li><strong>Điện thoại / Zalo:</strong> <a href="tel:0399154451">0399 154 451</a></li>
+          <li><strong>Email hỗ trợ:</strong> <a href="mailto:chutngotque@gmail.com">chutngotque@gmail.com</a></li>
+          <li><strong>Giờ làm việc:</strong> Thứ 2 – Thứ 6 (08:00 – 17:00)</li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h3>Danh mục trang</h3>
+        <ul>
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="san-pham.html">Sản phẩm</a></li>
+          <li><a href="tra-cuu.html">Tra cứu đơn hàng</a></li>
+          <li><a href="chinh-sach.html">Chính sách giao nhận</a></li>
+          <li><a href="lien-he.html">Liên hệ</a></li>
+          <li><a href="gio-hang.html">Giỏ hàng &amp; Đặt hàng</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 Chút Ngọt Quê – Ấp Bình An, Xã Châu Bình, Huyện Giồng Trôm, Tỉnh Bến Tre.</p>
+    </div>
+  </footer>
+
+  <div class="mobile-cart-bar" id="mobile-cart-bar" hidden>
+    <div class="mobile-cart-info">
+      <strong id="mobile-cart-count">0 gói</strong>
+      <span id="mobile-cart-total">0đ</span>
+    </div>
+    <a href="gio-hang.html" class="btn btn-primary btn-sm">Xem giỏ hàng →</a>
+  </div>
+
+  <div class="toast-notification" id="toast-notification" role="status" aria-live="polite" hidden></div>
+
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

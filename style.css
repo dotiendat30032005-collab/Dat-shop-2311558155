@@ -434,6 +434,15 @@ a:hover {
   background-color: var(--green-900);
 }
 
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background-color: #cbd5e1 !important;
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
 .btn-outline-dark {
   background-color: #ffffff;
   color: var(--green-800) !important;
@@ -1380,6 +1389,322 @@ a:hover {
   font-weight: 700;
 }
 
+.shipping-free-text {
+  color: var(--green-800);
+  font-weight: 700;
+}
+
+.shipping-subnote {
+  margin: -2px 0 6px;
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  line-height: 1.48;
+}
+
+.contact-email-line {
+  margin: -4px 0 12px !important;
+  font-size: 0.9rem !important;
+}
+
+.contact-email-line a {
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.modal-dual-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ======================== TRANG TRA CỨU ĐƠN HÀNG ======================== */
+.lookup-layout {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.recent-orders-box {
+  background-color: var(--green-50);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.recent-orders-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--green-900);
+  margin-bottom: 6px;
+}
+
+.recent-orders-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.recent-order-pill {
+  background-color: #ffffff;
+  border: 1px solid var(--green-700);
+  color: var(--green-900);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.recent-order-pill:hover {
+  background-color: var(--green-100);
+}
+
+.lookup-forgot-note {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.lookup-forgot-note strong {
+  display: block;
+  color: var(--text-heading);
+  margin-bottom: 3px;
+}
+
+.lookup-forgot-note p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.status-guide-list {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.status-guide-list li {
+  margin-bottom: 10px;
+}
+
+.lookup-status-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 16px;
+}
+
+.lookup-code-heading {
+  margin: 0 0 3px;
+  font-size: 1.18rem;
+  color: var(--text-heading);
+}
+
+.lookup-time-sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.order-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.status-badge-pending {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge-confirmed {
+  background-color: #e0f2fe;
+  color: #075985;
+}
+
+.status-badge-shipping {
+  background-color: #ede9fe;
+  color: #5b21b6;
+}
+
+.status-badge-done {
+  background-color: var(--green-100);
+  color: var(--green-900);
+}
+
+.status-badge-cancelled {
+  background-color: var(--danger-50);
+  color: var(--danger-700);
+}
+
+.order-progress-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.progress-step-item {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 9px 8px;
+  text-align: center;
+  background-color: var(--bg-subtle);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.progress-step-num {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.76rem;
+  background-color: #e2e8f0;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.progress-step-label {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.progress-step-item.is-completed {
+  border-color: #86efac;
+  background-color: var(--green-50);
+  color: var(--green-900);
+}
+
+.progress-step-item.is-completed .progress-step-num {
+  background-color: var(--green-800);
+  color: #ffffff;
+}
+
+.progress-step-item.is-current {
+  border-color: var(--green-800);
+  background-color: #ffffff;
+  color: var(--green-900);
+  box-shadow: 0 0 0 2px rgba(21, 115, 71, 0.14);
+}
+
+.progress-step-item.is-current .progress-step-num {
+  background-color: var(--green-800);
+  color: #ffffff;
+}
+
+.lookup-shop-note {
+  background-color: var(--green-50);
+  border-left: 3px solid var(--green-800);
+  border-radius: 6px;
+  padding: 10px 13px;
+  margin-bottom: 16px;
+  font-size: 0.89rem;
+  color: var(--green-900);
+}
+
+.lookup-info-box {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.lookup-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.lookup-info-row:last-child {
+  border-bottom: none;
+}
+
+.lookup-info-row span {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.lookup-info-row strong {
+  text-align: right;
+  color: var(--text-heading);
+}
+
+.lookup-items-title {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  color: var(--text-heading);
+}
+
+.lookup-items-list {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.lookup-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.89rem;
+}
+
+.lookup-item-row:last-child {
+  border-bottom: none;
+}
+
+.lookup-item-name {
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.lookup-item-qty {
+  display: block;
+  font-size: 0.81rem;
+  color: var(--text-muted);
+}
+
+.lookup-item-total {
+  font-weight: 700;
+  color: var(--price-red);
+  white-space: nowrap;
+}
+
+.lookup-support-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .total-price {
   font-size: 1.28rem;
   color: var(--price-red);
@@ -1779,6 +2104,7 @@ a:hover {
   }
 
   .checkout-layout,
+  .lookup-layout,
   .contact-main-grid,
   .policy-grid,
   .contact-quick-cards,
@@ -1869,18 +2195,31 @@ a:hover {
   .main-nav {
     order: 3;
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    align-items: center;
     gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     border-top: 1px solid var(--border-color);
     padding-top: 6px;
   }
 
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+
   .nav-link {
+    flex: 1 0 auto;
+    white-space: nowrap;
     text-align: center;
-    padding: 6px 4px;
-    font-size: 0.83rem;
+    padding: 6px 7px;
+    font-size: 0.8rem;
     border-radius: 6px;
+  }
+
+  .order-progress-steps {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   /* Thanh tìm kiếm gọn đẹp trên điện thoại */

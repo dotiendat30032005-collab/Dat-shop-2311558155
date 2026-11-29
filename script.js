@@ -6,9 +6,9 @@
   "use strict";
 
   const STORAGE_KEY = "chut_ngot_que_cart_v2";
-  const STANDARD_SHIPPING_FEE = 25000;
+  const RECENT_ORDERS_KEY = "chut_ngot_que_recent_orders_v1";
 
-  // Cấu hình Firebase Web App (gói Spark miễn phí, lưu đơn vào collection "donhang")
+  // Cấu hình Firebase Web App (gói Spark miễn phí, lưu đơn vào "donhang" & liên hệ vào "lienhe")
   const FIREBASE_SDK_VERSION = "11.1.0";
   const FIREBASE_APP_CDN =
     "https://www.gstatic.com/firebasejs/" + FIREBASE_SDK_VERSION + "/firebase-app.js";
@@ -27,6 +27,7 @@
   let firestoreContextPromise = null;
   let isSubmittingOrder = false;
   let isSubmittingContact = false;
+  let isLookingUpOrder = false;
 
   const products = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
   const categories = Array.isArray(window.PRODUCT_CATEGORIES) ? window.PRODUCT_CATEGORIES : [];
@@ -101,6 +102,54 @@
     })();
 
     return Promise.race([writePromise, timeoutPromise]);
+  }
+
+  async function fetchOrderFromFirestore(orderCode) {
+    const timeoutPromise = new Promise(function (_, reject) {
+      window.setTimeout(function () {
+        reject(new Error("Quá thời gian kết nối máy chủ cơ sở dữ liệu."));
+      }, 15000);
+    });
+
+    const readPromise = (async function () {
+      const ctx = await getFirestoreContext();
+      const orderRef = ctx.firestoreMod.doc(ctx.db, "donhang", orderCode);
+      const snap = await ctx.firestoreMod.getDoc(orderRef);
+      if (!snap.exists()) return null;
+      return snap.data();
+    })();
+
+    return Promise.race([readPromise, timeoutPromise]);
+  }
+
+  function loadRecentOrdersFromStorage() {
+    try {
+      const raw = window.localStorage.getItem(RECENT_ORDERS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(function (item) {
+        return item && typeof item.maDonHang === "string" && typeof item.soDienThoai === "string";
+      });
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveRecentOrderToStorage(orderCode, phoneDigits) {
+    try {
+      const list = loadRecentOrdersFromStorage().filter(function (item) {
+        return item.maDonHang !== orderCode;
+      });
+      list.unshift({
+        maDonHang: orderCode,
+        soDienThoai: phoneDigits,
+        thoiGian: new Date().toISOString()
+      });
+      window.localStorage.setItem(RECENT_ORDERS_KEY, JSON.stringify(list.slice(0, 5)));
+    } catch (err) {
+      // Bỏ qua
+    }
   }
 
   async function saveContactToFirestore(contactCode, contactData) {
@@ -686,13 +735,11 @@
       }
     });
 
-    const shippingFee = subtotal > 0 ? STANDARD_SHIPPING_FEE : 0;
-    const total = subtotal + shippingFee;
     return {
       totalItems: totalItems,
       subtotal: subtotal,
-      shippingFee: shippingFee,
-      total: total
+      shippingFee: 0,
+      total: subtotal
     };
   }
 
@@ -814,14 +861,22 @@
     }
 
     if (subtotalEl) subtotalEl.textContent = formatVND(totals.subtotal);
-    if (shippingEl) shippingEl.textContent = formatVND(totals.shippingFee);
+    if (shippingEl) shippingEl.textContent = "Miễn phí trong tỉnh Bến Tre";
     if (totalEl) totalEl.textContent = formatVND(totals.total);
 
     if (submitBtn && !isSubmittingOrder) {
-      submitBtn.innerHTML =
-        'Đặt hàng COD (<span id="btn-total-amount">' +
-        formatVND(totals.total) +
-        "</span>)";
+      if (totals.totalItems === 0) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-disabled", "true");
+        submitBtn.textContent = "Chưa có sản phẩm để đặt hàng";
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute("aria-disabled");
+        submitBtn.innerHTML =
+          'Đặt hàng COD (<span id="btn-total-amount">' +
+          formatVND(totals.total) +
+          "</span>)";
+      }
     }
 
     if (mobileBar && mobileCount && mobileTotal) {
@@ -876,8 +931,12 @@
     const yy = String(now.getFullYear()).slice(-2);
     const mm = String(now.getMonth() + 1).padStart(2, "0");
     const dd = String(now.getDate()).padStart(2, "0");
-    const rand = Math.floor(100000 + Math.random() * 900000);
-    return "CNQ-" + yy + mm + dd + "-" + rand;
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let codePart = "";
+    for (let i = 0; i < 6; i += 1) {
+      codePart += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return "CNQ-" + yy + mm + dd + "-" + codePart;
   }
 
   function buildOrderItemsSnapshot() {
@@ -1053,20 +1112,22 @@
       }
 
       const orderCode = generateOrderCode();
+      const cleanPhoneDigits = phoneVal.replace(/[\s.\-()]/g, "");
       const finalTotal = formatVND(totals.total);
       const orderPayload = {
         cuaHang: "Chút Ngọt Quê",
         maDonHang: orderCode,
         hoTen: nameVal,
-        soDienThoai: phoneVal,
+        soDienThoai: cleanPhoneDigits,
         diaChi: addressVal,
         ghiChu: noteVal,
         phuongThucThanhToan: "COD",
+        chinhSachVanChuyen: "Miễn phí vận chuyển trong tỉnh Bến Tre (ngoài tỉnh báo cước thực tế khi xác nhận)",
         dongYSuDungThongTin: true,
         danhSachMon: buildOrderItemsSnapshot(),
         tongSoLuong: totals.totalItems,
         tamTinh: totals.subtotal,
-        phiGiaoHang: totals.shippingFee,
+        phiGiaoHang: 0,
         tongThanhToan: totals.total,
         trangThai: "cho_xac_nhan",
         thoiGianTaoISO: new Date().toISOString()
@@ -1075,19 +1136,19 @@
       isSubmittingOrder = true;
       if (submitBtn) {
         submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-disabled", "true");
         submitBtn.textContent = "Đang gửi đơn hàng...";
       }
 
       try {
         await saveOrderToFirestore(orderCode, orderPayload);
+        saveRecentOrderToStorage(orderCode, cleanPhoneDigits);
         isSubmittingOrder = false;
-        if (submitBtn) submitBtn.disabled = false;
         clearCart();
         form.reset();
-        openSuccessModal(orderCode, nameVal, phoneVal, finalTotal);
+        openSuccessModal(orderCode, nameVal, cleanPhoneDigits, finalTotal);
       } catch (err) {
         isSubmittingOrder = false;
-        if (submitBtn) submitBtn.disabled = false;
         renderCart();
         if (errorBanner) {
           errorBanner.dataset.reason = "firestore-error";
@@ -1406,7 +1467,7 @@
     const receiverEl = document.getElementById("modal-order-receiver");
     const totalEl = document.getElementById("modal-order-total");
     const thankEl = document.getElementById("modal-thankyou-text");
-    const closeBtn = document.getElementById("close-modal-btn");
+    const trackLinkEl = document.getElementById("modal-track-order-link");
 
     if (codeEl) codeEl.textContent = orderCode;
     if (receiverEl) receiverEl.textContent = receiverName + " (" + receiverPhone + ")";
@@ -1417,10 +1478,435 @@
         receiverName +
         " đã đặt mua mứt dừa tại Chút Ngọt Quê. Đơn hàng COD của bạn đã được lưu vào hệ thống.";
     }
+    if (trackLinkEl) {
+      trackLinkEl.href = "tra-cuu.html?madon=" + encodeURIComponent(orderCode);
+    }
 
     if (modal) {
       modal.hidden = false;
-      if (closeBtn) closeBtn.focus();
+      if (trackLinkEl) trackLinkEl.focus();
+    }
+  }
+
+  // ======================== TRANG TỰ TRA CỨU TRẠNG THÁI ĐƠN HÀNG ========================
+  const ORDER_STATUS_META = {
+    cho_xac_nhan: {
+      label: "Chờ xác nhận",
+      badgeClass: "status-badge-pending",
+      stepIndex: 1
+    },
+    da_xac_nhan: {
+      label: "Đã xác nhận & đóng gói",
+      badgeClass: "status-badge-confirmed",
+      stepIndex: 2
+    },
+    dang_dong_goi: {
+      label: "Đang đóng gói mứt",
+      badgeClass: "status-badge-confirmed",
+      stepIndex: 2
+    },
+    dang_giao: {
+      label: "Đang giao hàng",
+      badgeClass: "status-badge-shipping",
+      stepIndex: 3
+    },
+    da_giao: {
+      label: "Giao hàng thành công",
+      badgeClass: "status-badge-done",
+      stepIndex: 4
+    },
+    hoan_tat: {
+      label: "Giao hàng thành công",
+      badgeClass: "status-badge-done",
+      stepIndex: 4
+    },
+    da_huy: {
+      label: "Đơn hàng đã hủy",
+      badgeClass: "status-badge-cancelled",
+      stepIndex: 0
+    }
+  };
+
+  function formatVietnameseDateTime(isoStr) {
+    if (!isoStr) return "—";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "—";
+    const pad = function (n) {
+      return String(n).padStart(2, "0");
+    };
+    return (
+      pad(d.getHours()) +
+      ":" +
+      pad(d.getMinutes()) +
+      " ngày " +
+      pad(d.getDate()) +
+      "/" +
+      pad(d.getMonth() + 1) +
+      "/" +
+      d.getFullYear()
+    );
+  }
+
+  function renderOrderLookupResult(container, orderData) {
+    container.innerHTML = "";
+
+    const rawStatus = orderData.trangThai ? String(orderData.trangThai) : "cho_xac_nhan";
+    const statusMeta = ORDER_STATUS_META[rawStatus] || ORDER_STATUS_META.cho_xac_nhan;
+
+    // 1. Hàng tiêu đề mã đơn + nhãn trạng thái
+    const topBar = document.createElement("div");
+    topBar.className = "lookup-status-top";
+
+    const topLeft = document.createElement("div");
+    const codeHeading = document.createElement("h2");
+    codeHeading.className = "lookup-code-heading";
+    codeHeading.textContent = "Đơn hàng " + (orderData.maDonHang || "");
+    const timeSub = document.createElement("p");
+    timeSub.className = "lookup-time-sub";
+    timeSub.textContent = "Đặt lúc: " + formatVietnameseDateTime(orderData.thoiGianTaoISO);
+    topLeft.appendChild(codeHeading);
+    topLeft.appendChild(timeSub);
+
+    const badge = document.createElement("span");
+    badge.className = "order-status-badge " + statusMeta.badgeClass;
+    badge.textContent = statusMeta.label;
+
+    topBar.appendChild(topLeft);
+    topBar.appendChild(badge);
+    container.appendChild(topBar);
+
+    // 2. Thanh tiến trình 4 bước (ẩn nếu đơn đã hủy)
+    if (statusMeta.stepIndex > 0) {
+      const stepsWrap = document.createElement("div");
+      stepsWrap.className = "order-progress-steps";
+      const stepLabels = [
+        "Chờ xác nhận",
+        "Đóng gói mứt",
+        "Đang giao hàng",
+        "Giao thành công"
+      ];
+      stepLabels.forEach(function (lbl, idx) {
+        const num = idx + 1;
+        const item = document.createElement("div");
+        let cls = "progress-step-item";
+        if (num < statusMeta.stepIndex) cls += " is-completed";
+        else if (num === statusMeta.stepIndex) cls += " is-current";
+        item.className = cls;
+
+        const circle = document.createElement("span");
+        circle.className = "progress-step-num";
+        circle.textContent = num < statusMeta.stepIndex ? "✓" : String(num);
+
+        const text = document.createElement("span");
+        text.className = "progress-step-label";
+        text.textContent = lbl;
+
+        item.appendChild(circle);
+        item.appendChild(text);
+        stepsWrap.appendChild(item);
+      });
+      container.appendChild(stepsWrap);
+    }
+
+    // 3. Ghi chú vận đơn / phản hồi từ cửa hàng (nếu chủ shop cập nhật trên Firestore)
+    if (orderData.ghiChuCuaHang || orderData.maVanDon) {
+      const shopNote = document.createElement("div");
+      shopNote.className = "lookup-shop-note";
+      const parts = [];
+      if (orderData.maVanDon) {
+        parts.push("Mã vận đơn: " + String(orderData.maVanDon));
+      }
+      if (orderData.ghiChuCuaHang) {
+        parts.push("Cập nhật từ cơ sở: " + String(orderData.ghiChuCuaHang));
+      }
+      shopNote.textContent = parts.join(" • ");
+      container.appendChild(shopNote);
+    }
+
+    // 4. Thông tin người nhận & giao nhận
+    const infoBox = document.createElement("div");
+    infoBox.className = "lookup-info-box";
+
+    function appendRow(label, val) {
+      const r = document.createElement("div");
+      r.className = "lookup-info-row";
+      const s = document.createElement("span");
+      s.textContent = label;
+      const st = document.createElement("strong");
+      st.textContent = val;
+      r.appendChild(s);
+      r.appendChild(st);
+      infoBox.appendChild(r);
+    }
+
+    appendRow("Người nhận:", orderData.hoTen || "—");
+    appendRow("Số điện thoại:", orderData.soDienThoai || "—");
+    appendRow("Địa chỉ giao hàng:", orderData.diaChi || "—");
+    if (orderData.ghiChu) {
+      appendRow("Ghi chú của khách:", orderData.ghiChu);
+    }
+    appendRow("Thanh toán:", "Tiền mặt khi nhận hàng (COD)");
+    appendRow(
+      "Vận chuyển:",
+      orderData.chinhSachVanChuyen || "Miễn phí trong tỉnh Bến Tre (ngoài tỉnh báo theo khối lượng)"
+    );
+    container.appendChild(infoBox);
+
+    // 5. Danh sách sản phẩm đã đặt
+    const itemsTitle = document.createElement("h3");
+    itemsTitle.className = "lookup-items-title";
+    itemsTitle.textContent =
+      "Sản phẩm đã đặt (" + (Number(orderData.tongSoLuong) || 0) + " gói)";
+    container.appendChild(itemsTitle);
+
+    const itemsList = document.createElement("div");
+    itemsList.className = "lookup-items-list";
+    const itemsArr = Array.isArray(orderData.danhSachMon) ? orderData.danhSachMon : [];
+    itemsArr.forEach(function (item) {
+      const row = document.createElement("div");
+      row.className = "lookup-item-row";
+
+      const left = document.createElement("div");
+      const nameEl = document.createElement("span");
+      nameEl.className = "lookup-item-name";
+      nameEl.textContent = item.tenSanPham || "Mứt dừa sên tay";
+      const qtyEl = document.createElement("span");
+      qtyEl.className = "lookup-item-qty";
+      qtyEl.textContent =
+        formatVND(item.donGia || 0) + " × " + (Number(item.soLuong) || 1) + " gói";
+      left.appendChild(nameEl);
+      left.appendChild(qtyEl);
+
+      const right = document.createElement("span");
+      right.className = "lookup-item-total";
+      right.textContent = formatVND(item.thanhTien || 0);
+
+      row.appendChild(left);
+      row.appendChild(right);
+      itemsList.appendChild(row);
+    });
+    container.appendChild(itemsList);
+
+    // 6. Tổng tiền hàng COD
+    const summaryBox = document.createElement("div");
+    summaryBox.className = "cart-summary";
+    const totalRow = document.createElement("div");
+    totalRow.className = "summary-row summary-total";
+    const totalLbl = document.createElement("span");
+    totalLbl.textContent = "Tổng tiền hàng (COD):";
+    const totalVal = document.createElement("strong");
+    totalVal.className = "total-price";
+    totalVal.textContent = formatVND(orderData.tongThanhToan || orderData.tamTinh || 0);
+    totalRow.appendChild(totalLbl);
+    totalRow.appendChild(totalVal);
+    summaryBox.appendChild(totalRow);
+    container.appendChild(summaryBox);
+
+    // 7. Các nút hỗ trợ nhanh cho đơn hàng này
+    const actionsRow = document.createElement("div");
+    actionsRow.className = "lookup-support-actions";
+
+    const askLink = document.createElement("a");
+    askLink.className = "btn btn-outline-dark btn-sm";
+    askLink.href =
+      "lien-he.html?nhucau=don-hang&madon=" + encodeURIComponent(orderData.maDonHang || "");
+    askLink.textContent = "Gửi yêu cầu hỗ trợ đơn này";
+
+    const zaloBtn = document.createElement("a");
+    zaloBtn.className = "btn btn-outline-dark btn-sm";
+    zaloBtn.href = "https://zalo.me/0399154451";
+    zaloBtn.target = "_blank";
+    zaloBtn.rel = "noopener noreferrer";
+    zaloBtn.textContent = "Zalo: 0399 154 451 ↗";
+
+    const mailBtn = document.createElement("a");
+    mailBtn.className = "btn btn-outline-dark btn-sm";
+    mailBtn.href =
+      "mailto:chutngotque@gmail.com?subject=" +
+      encodeURIComponent("Hỗ trợ đơn hàng " + (orderData.maDonHang || ""));
+    mailBtn.textContent = "Email: chutngotque@gmail.com";
+
+    actionsRow.appendChild(askLink);
+    actionsRow.appendChild(zaloBtn);
+    actionsRow.appendChild(mailBtn);
+    container.appendChild(actionsRow);
+  }
+
+  function setupOrderLookupPage() {
+    const lookupForm = document.getElementById("order-lookup-form");
+    if (!lookupForm) return;
+
+    const codeInput = document.getElementById("lookup-order-code");
+    const phoneInput = document.getElementById("lookup-order-phone");
+    const submitBtn = document.getElementById("submit-lookup-btn");
+    const codeErr = document.getElementById("error-lookup-code");
+    const phoneErr = document.getElementById("error-lookup-phone");
+    const errorBanner = document.getElementById("lookup-error-banner");
+    const placeholderCard = document.getElementById("lookup-placeholder-card");
+    const resultCard = document.getElementById("lookup-result-card");
+    const recentBox = document.getElementById("recent-orders-box");
+    const recentPills = document.getElementById("recent-orders-pills");
+
+    getFirestoreContext().catch(function () {});
+
+    async function performLookup() {
+      if (isLookingUpOrder) return;
+
+      const rawCode = codeInput ? codeInput.value.trim().toUpperCase() : "";
+      const rawPhone = phoneInput ? phoneInput.value.trim() : "";
+      const cleanPhone = rawPhone.replace(/[\s.\-()]/g, "");
+
+      if (codeInput && codeInput.value !== rawCode) {
+        codeInput.value = rawCode;
+      }
+
+      let errCount = 0;
+      let firstInvalid = null;
+
+      if (!rawCode) {
+        setFieldError(codeInput, codeErr, "Vui lòng nhập mã đơn hàng (ví dụ: CNQ-261129-...).");
+        firstInvalid = firstInvalid || codeInput;
+        errCount += 1;
+      } else if (!/^CNQ-\d{6}-[A-Z0-9]{6,8}$/.test(rawCode)) {
+        setFieldError(
+          codeInput,
+          codeErr,
+          "Mã đơn hàng chưa đúng định dạng (ví dụ hợp lệ: CNQ-261129-A7K9P2)."
+        );
+        firstInvalid = firstInvalid || codeInput;
+        errCount += 1;
+      } else {
+        setFieldError(codeInput, codeErr, "");
+      }
+
+      if (!rawPhone) {
+        setFieldError(phoneInput, phoneErr, "Vui lòng nhập số điện thoại nhận hàng.");
+        firstInvalid = firstInvalid || phoneInput;
+        errCount += 1;
+      } else if (!isValidVietnamPhone(rawPhone)) {
+        setFieldError(phoneInput, phoneErr, "Số điện thoại không hợp lệ (cần đúng 10 chữ số).");
+        firstInvalid = firstInvalid || phoneInput;
+        errCount += 1;
+      } else {
+        setFieldError(phoneInput, phoneErr, "");
+      }
+
+      if (errCount > 0) {
+        if (errorBanner) errorBanner.hidden = true;
+        if (firstInvalid && typeof firstInvalid.focus === "function") firstInvalid.focus();
+        return;
+      }
+
+      if (errorBanner) {
+        errorBanner.hidden = true;
+        errorBanner.textContent = "";
+      }
+
+      isLookingUpOrder = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-disabled", "true");
+        submitBtn.textContent = "Đang tra cứu...";
+      }
+
+      try {
+        const orderData = await fetchOrderFromFirestore(rawCode);
+        isLookingUpOrder = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute("aria-disabled");
+          submitBtn.textContent = "Kiểm tra đơn hàng";
+        }
+
+        const storedPhone =
+          orderData && orderData.soDienThoai
+            ? String(orderData.soDienThoai).replace(/[\s.\-()]/g, "")
+            : "";
+
+        if (!orderData || storedPhone !== cleanPhone) {
+          if (resultCard) resultCard.hidden = true;
+          if (placeholderCard) placeholderCard.hidden = false;
+          if (errorBanner) {
+            errorBanner.textContent =
+              "Không tìm thấy đơn hàng khớp với Mã đơn và Số điện thoại này. Vui lòng kiểm tra lại chính xác thông tin lúc đặt hàng.";
+            errorBanner.hidden = false;
+          }
+          return;
+        }
+
+        if (placeholderCard) placeholderCard.hidden = true;
+        if (resultCard) {
+          renderOrderLookupResult(resultCard, orderData);
+          resultCard.hidden = false;
+          resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } catch (err) {
+        isLookingUpOrder = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute("aria-disabled");
+          submitBtn.textContent = "Kiểm tra đơn hàng";
+        }
+        if (errorBanner) {
+          errorBanner.textContent =
+            "Không thể kết nối máy chủ tra cứu đơn hàng. Vui lòng kiểm tra mạng và thử lại sau ít giây.";
+          errorBanner.hidden = false;
+        }
+      }
+    }
+
+    const recentOrders = loadRecentOrdersFromStorage();
+    if (recentBox && recentPills && recentOrders.length > 0) {
+      recentPills.innerHTML = "";
+      recentOrders.forEach(function (entry) {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "recent-order-pill";
+        pill.textContent = entry.maDonHang;
+        pill.addEventListener("click", function () {
+          if (codeInput) codeInput.value = entry.maDonHang;
+          if (phoneInput) phoneInput.value = entry.soDienThoai;
+          performLookup();
+        });
+        recentPills.appendChild(pill);
+      });
+      recentBox.hidden = false;
+    }
+
+    if (codeInput) {
+      codeInput.addEventListener("input", function () {
+        if (codeInput.value.trim().length > 0) setFieldError(codeInput, codeErr, "");
+      });
+    }
+    if (phoneInput) {
+      phoneInput.addEventListener("input", function () {
+        if (isValidVietnamPhone(phoneInput.value.trim())) setFieldError(phoneInput, phoneErr, "");
+      });
+    }
+
+    lookupForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      performLookup();
+    });
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const madon = params.get("madon");
+      if (madon && codeInput) {
+        const cleanMadon = madon.trim().toUpperCase();
+        codeInput.value = cleanMadon;
+        const matchedRecent = recentOrders.find(function (r) {
+          return r.maDonHang === cleanMadon;
+        });
+        if (matchedRecent && phoneInput) {
+          phoneInput.value = matchedRecent.soDienThoai;
+          performLookup();
+        } else if (phoneInput) {
+          phoneInput.focus();
+        }
+      }
+    } catch (err) {
+      // Bỏ qua
     }
   }
 
@@ -1447,6 +1933,7 @@
     renderCart();
     setupCheckoutForm();
     setupContactForm();
+    setupOrderLookupPage();
     setupModalEvents();
   });
 })();
