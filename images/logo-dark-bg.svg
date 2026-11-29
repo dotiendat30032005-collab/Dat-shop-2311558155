@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 76" role="img" aria-labelledby="cnq-dark-title">
+  <title id="cnq-dark-title">Chút Ngọt Quê – Logo nền tối</title>
+  <defs>
+    <linearGradient id="cnq-dark-bg" x1="14" y1="12" x2="62" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#198754"/>
+      <stop offset="100%" stop-color="#13643d"/>
+    </linearGradient>
+    <linearGradient id="cnq-dark-p1" x1="40" y1="53" x2="56" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#69c976"/>
+      <stop offset="100%" stop-color="#96eb9f"/>
+    </linearGradient>
+    <linearGradient id="cnq-dark-p2" x1="45" y1="54" x2="58" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5bbd68"/>
+      <stop offset="100%" stop-color="#87de92"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(6, 6)">
+    <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#cnq-dark-bg)" stroke="#76c17c" stroke-opacity="0.45" stroke-width="1.5"/>
+    <path
+      d="M 38.5 14.8 C 25.5 11.2, 13.5 19.6, 13.5 32.5 C 13.5 44.6, 22.8 50.8, 32.8 49.4 C 34.2 49.2, 34.9 47.9, 34.3 46.7 C 33.8 45.6, 32.5 45.1, 31.2 45.2 C 24.1 45.8, 19.8 40.5, 19.8 32.5 C 19.8 23.8, 25.8 18.6, 33.8 19.2 C 36.2 19.4, 37.6 20.6, 37.3 22.2 C 37.0 23.6, 35.3 24.4, 33.7 23.9 C 32.3 23.5, 31.1 24.5, 31.5 25.9 C 32.1 27.9, 35.8 28.6, 38.9 26.6 C 41.8 24.7, 42.9 20.6, 41.2 17.3 C 40.5 15.9, 39.6 15.1, 38.5 14.8 Z"
+      fill="#ffffff"
+    />
+    <path
+      d="M 35.8 46.8 C 37.6 35.8, 42.2 24.0, 50.4 15.2 C 48.2 27.6, 43.8 38.8, 38.6 47.7 C 37.7 48.8, 35.6 48.1, 35.8 46.8 Z"
+      fill="url(#cnq-dark-p1)"
+    />
+    <path
+      d="M 40.0 47.6 C 42.4 40.2, 46.4 33.6, 52.0 28.2 C 50.2 36.0, 46.4 43.0, 41.8 48.6 C 40.8 49.4, 39.5 48.7, 40.0 47.6 Z"
+      fill="url(#cnq-dark-p2)"
+    />
+    <path
+      d="M 29.4 29.6 Q 30.2 33.2 33.8 34.0 Q 30.2 34.8 29.4 38.4 Q 28.6 34.8 25.0 34.0 Q 28.6 33.2 29.4 29.6 Z"
+      fill="#fde047"
+    />
+  </g>
+
+  <text x="82" y="34" fill="#ffffff" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.4">Chút Ngọt Quê</text>
+  <text x="83" y="58" fill="#c6ded0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="0.4">CHÂU BÌNH – GIỒNG TRÔM, BẾN TRE</text>
+</svg>
